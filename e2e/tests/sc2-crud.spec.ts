@@ -25,9 +25,12 @@ test("SC2: organizations can be added, found, sorted, edited and deleted", async
   await page.getByRole("button", { name: "New organization +" }).first().click();
   await page.getByLabel(/^Name/).fill("Zephyr Robotics");
   await page.getByLabel("Industry").fill("Robotics");
-  await page.getByLabel("Website").fill("https://zephyr.example.com");
+  await page.getByLabel("Website").fill("httpzephyr.example.com");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Organization saved")).toBeVisible();
+
+  // Starts with "http" but isn't a full address, so the link needs "https://" added.
+  await expect(page.getByRole("link", { name: "httpzephyr.example.com" })).toHaveAttribute("href", "https://httpzephyr.example.com");
 
   await search(page, "zephyr");
   await expect(page.locator("tbody tr")).toHaveCount(1);
@@ -174,4 +177,29 @@ test("SC2: the reset command brings back the sample data", async ({ page, reques
   await expect(row(page, "Temporary Co")).toHaveCount(0);
   const contacts = await getJson<unknown[]>(request, "/contacts");
   expect(contacts).toHaveLength(40);
+});
+
+test("SC2: changes are saved when the computer has no internet connection", async ({ page, request }) => {
+  // The browser fires this event when Wi-Fi drops. The server is local, so nothing should wait for it.
+  const goOffline = () => page.evaluate(() => window.dispatchEvent(new Event("offline")));
+
+  await page.goto("/organizations");
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+  await goOffline();
+  await page.getByRole("button", { name: "New organization +" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/^Name/).fill("Offline Harbor");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(row(page, "Offline Harbor")).toBeVisible();
+  // A page that hasn't been loaded yet opens too.
+  await row(page, "Offline Harbor").click();
+  await expect(page.getByRole("heading", { level: 1, name: "Offline Harbor" })).toBeVisible();
+
+  const deal = (await getJson<{ id: number; stage: string }[]>(request, "/deals")).find((d) => d.stage === "new")!;
+  await page.goto(`/deals/${deal.id}`);
+  await expect(page.getByRole("radiogroup", { name: "Stage" })).toBeVisible();
+  await goOffline();
+  await page.getByRole("radiogroup", { name: "Stage" }).getByRole("radio", { name: "Qualified" }).click();
+  await expect(page.getByText("Moved from New to Qualified")).toBeVisible();
 });

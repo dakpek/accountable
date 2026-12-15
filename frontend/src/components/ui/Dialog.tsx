@@ -50,12 +50,14 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   onConfirm?: () => void;
   busy?: boolean;
+  /** Nothing can be confirmed yet, as while the linked records are counted. */
+  disabled?: boolean;
   /** Leave out the confirm button, as for a contact who can't be deleted. */
   blocked?: boolean;
 }
 
 /** Asks before a delete. The confirm button is Raspberry (R21). */
-export function ConfirmDialog({ open, onOpenChange, title, children, confirmLabel, onConfirm, busy, blocked }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, onOpenChange, title, children, confirmLabel, onConfirm, busy, disabled, blocked }: ConfirmDialogProps) {
   return (
     <Dialog
       open={open}
@@ -67,7 +69,7 @@ export function ConfirmDialog({ open, onOpenChange, title, children, confirmLabe
             {blocked ? "Close" : "Cancel"}
           </Button>
           {!blocked && (
-            <Button variant="danger" onClick={onConfirm} disabled={busy}>
+            <Button variant="danger" onClick={onConfirm} disabled={busy || disabled}>
               {busy ? "Deleting..." : confirmLabel}
             </Button>
           )}

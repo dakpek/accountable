@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Contact, ContactDetail, ContactImpact, Status } from "../lib/types";
-import { api } from "./client";
+import { api, isRecordId } from "./client";
 import { invalidateAfter, keys } from "./keys";
 
 export interface ContactInput {
@@ -17,7 +17,7 @@ export function useContacts() {
 }
 
 export function useContact(id: number) {
-  return useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
+  return useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactDetail>(`/contacts/${id}`), enabled: isRecordId(id) });
 }
 
 export function fetchContactImpact(id: number) {

@@ -51,7 +51,9 @@ test("SC3: record pages show what they're linked to", async ({ page, request }) 
 
   await page.getByRole("region", { name: "Deals" }).getByRole("link", { name: deal.name }).click();
   await expect(page).toHaveURL(new RegExp(`/deals/${deal.id}$`));
-  await expect(page.getByRole("link", { name: contact.name })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(deal.name);
+  // In the header: timeline entries can link to the same contact.
+  await expect(page.locator("main header").getByRole("link", { name: contact.name })).toBeVisible();
   await expect(page.getByRole("region", { name: "Timeline" }).getByTestId("timeline-entry").first()).toBeVisible();
 });
 
@@ -110,4 +112,15 @@ test("SC3: a deal link from a blocked organization change closes the form", asyn
   await expect(dialog).toBeHidden();
   // The refused save is the point of this test; the browser logs its 409 by itself.
   expect(consoleErrors.splice(0)).toEqual([expect.stringContaining("409")]);
+});
+
+test("SC3: a link that can't be a record says it doesn't exist", async ({ page }) => {
+  for (const [path, what] of [
+    ["/deals/abc", "deal"],
+    ["/contacts/0", "contact"],
+    ["/organizations/1.5", "organization"],
+  ]) {
+    await page.goto(path);
+    await expect(page.getByText(`That ${what} doesn't exist. It may have been deleted.`)).toBeVisible();
+  }
 });

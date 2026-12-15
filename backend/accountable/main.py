@@ -49,6 +49,8 @@ def plain_message(error: dict) -> str:
         return f"{label} must be a whole number"
     if kind == "literal_error":
         return f"Choose a valid {label.lower()}"
+    if kind.startswith("string"):
+        return f"{label} must be text"
     if kind.startswith("bool"):
         return f"{label} must be true or false"
     return f"{label}: {message}"

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { applyMove } from "../lib/pipeline";
 import type { Deal, DealDetail, Stage } from "../lib/types";
-import { api } from "./client";
+import { api, isRecordId } from "./client";
 import { invalidateAfter, keys } from "./keys";
 
 export interface DealInput {
@@ -29,7 +29,7 @@ export function useDeals() {
 }
 
 export function useDeal(id: number) {
-  return useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
+  return useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`), enabled: isRecordId(id) });
 }
 
 export function useSaveDeal() {
@@ -57,14 +57,14 @@ export function useDeleteDeal() {
  * replies, so every total updates as soon as the card is dropped (R34). If the
  * server refuses, the list goes back as it was and `onError` says so.
  */
-export function useMoveDeal(options: { onError?: (error: unknown) => void } = {}) {
+export function useMoveDeal(options: { onError?: (error: unknown, input: MoveInput) => void } = {}) {
   const client = useQueryClient();
   const mutation = useMutation({
     mutationFn: ({ id, stage, index, lost_reason }: MoveInput & { previous?: Deal[] }) =>
       api.post<Deal>(`/deals/${id}/move`, { stage, index, lost_reason: lost_reason ?? null }),
     onError: (error, variables) => {
       if (variables.previous) client.setQueryData(keys.deals, variables.previous);
-      options.onError?.(error);
+      options.onError?.(error, variables);
     },
     onSettled: () => invalidateAfter(client, "deal"),
   });

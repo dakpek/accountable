@@ -158,3 +158,38 @@ test("SC4: on the deal page, only a change to Lost asks for a reason", async ({ 
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText("Budget was cut")).toBeVisible();
 });
+
+test("SC4: Enter opens a card without picking it up", async ({ page }) => {
+  await openBoard(page);
+  await page.getByTestId("deal-card").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/deals\/\d+$/);
+  await page.getByRole("button", { name: "Log activity" }).first().click();
+  const description = page.getByLabel("Description");
+  await description.click();
+  // A drag left running would swallow the first space.
+  await page.keyboard.type("Called about pricing");
+  await expect(description).toHaveValue("Called about pricing");
+});
+
+test("SC4: a refused move to Lost puts the card back and stops asking for a reason", async ({ page, consoleErrors }) => {
+  let refuse = () => {};
+  const held = new Promise<void>((resolve) => (refuse = resolve));
+  await page.route(/\/move$/, async (route) => {
+    await held;
+    await route.fulfill({ status: 500, contentType: "application/json", body: '{"detail":"Try again."}' });
+  });
+  await openBoard(page);
+  const [moving] = await columnNames(page, "negotiation");
+  const [firstLost] = await columnNames(page, "lost");
+  await drag(page, card(page, "negotiation", moving), card(page, "lost", firstLost));
+  const dialog = page.getByRole("dialog", { name: "Why was it lost?" });
+  await expect(dialog).toBeVisible();
+  refuse();
+  await expect(page.getByText("The move wasn't saved. Try again.")).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await expect(card(page, "negotiation", moving)).toBeVisible();
+  // The browser's own line for the refused request is the only error expected.
+  expect(consoleErrors).toHaveLength(1);
+  expect(consoleErrors.pop()).toContain("500");
+});

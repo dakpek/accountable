@@ -1,6 +1,6 @@
 import { Briefcase, Building2, Mail, Phone } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
-import { ApiError } from "../api/client";
+import { ApiError, isRecordId } from "../api/client";
 import { useContact } from "../api/contacts";
 import { useActions } from "../components/Actions";
 import { PageHeader } from "../components/layout/PageHeader";
@@ -22,7 +22,7 @@ export function ContactPage() {
   const today = todayIso();
 
   if (isLoading) return <Loading />;
-  if (error instanceof ApiError && error.status === 404)
+  if (!isRecordId(id) || (error instanceof ApiError && error.status === 404))
     return <MissingRecord what="contact" to="/contacts" label="Back to contacts" />;
   if (error || !contact) return <LoadError error={error} />;
 

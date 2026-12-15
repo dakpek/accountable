@@ -1,7 +1,7 @@
 import { ExternalLink, Factory } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useOrganization } from "../api/organizations";
-import { ApiError } from "../api/client";
+import { ApiError, isRecordId } from "../api/client";
 import { useActions } from "../components/Actions";
 import { PageHeader } from "../components/layout/PageHeader";
 import { LateBadge, StageBadge, StatusBadge } from "../components/ui/Badge";
@@ -9,7 +9,7 @@ import { Button } from "../components/ui/Button";
 import { EmptyState, LoadError, Loading } from "../components/ui/EmptyState";
 import { Panel } from "../components/ui/Panel";
 import { isLate, todayIso } from "../lib/dates";
-import { formatDate, money } from "../lib/format";
+import { formatDate, money, websiteHref } from "../lib/format";
 import { MissingRecord } from "./NotFound";
 import p from "./pages.module.css";
 
@@ -21,11 +21,11 @@ export function OrganizationPage() {
   const today = todayIso();
 
   if (isLoading) return <Loading />;
-  if (error instanceof ApiError && error.status === 404)
+  if (!isRecordId(id) || (error instanceof ApiError && error.status === 404))
     return <MissingRecord what="organization" to="/organizations" label="Back to organizations" />;
   if (error || !org) return <LoadError error={error} />;
 
-  const href = org.website && (org.website.startsWith("http") ? org.website : `https://${org.website}`);
+  const href = org.website && websiteHref(org.website);
 
   return (
     <>
@@ -43,7 +43,7 @@ export function OrganizationPage() {
             {href && (
               <a href={href} target="_blank" rel="noreferrer">
                 <ExternalLink aria-hidden />
-                {org.website.replace(/^https?:\/\//, "")}
+                {org.website.replace(/^https?:\/\//i, "")}
               </a>
             )}
           </div>

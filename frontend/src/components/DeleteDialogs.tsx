@@ -22,6 +22,15 @@ function listCounts(parts: string[]): string {
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
 }
 
+/** Without the linked records, the dialog can't say what a delete would take with it, so it isn't offered. */
+function ImpactError({ error }: { error: unknown }) {
+  return (
+    <p className={s.serverError} role="alert">
+      The linked records couldn't be checked, so nothing can be deleted yet. {errorMessage(error)}
+    </p>
+  );
+}
+
 export function DeleteOrganizationDialog({ organization, onClose, onDeleted }: Common & { organization: Pick<Organization, "id" | "name"> }) {
   const impact = useQuery({
     queryKey: ["organizations", organization.id, "delete-impact"],
@@ -41,16 +50,21 @@ export function DeleteOrganizationDialog({ organization, onClose, onDeleted }: C
       onOpenChange={(open) => !open && onClose()}
       title={`Delete ${organization.name}?`}
       confirmLabel="Delete organization"
-      busy={remove.isPending || impact.isLoading}
+      busy={remove.isPending}
+      disabled={!counts}
       onConfirm={() => remove.mutate(organization.id, doneHandlers(onClose, onDeleted, "Organization"))}
     >
-      <p>
-        {!counts
-          ? "Counting the linked records..."
-          : nothing
-            ? "Nothing else is linked to it."
-            : `This also deletes ${listCounts(parts.filter((p) => !p.startsWith("no ")))}.`}
-      </p>
+      {impact.error && !counts ? (
+        <ImpactError error={impact.error} />
+      ) : (
+        <p>
+          {!counts
+            ? "Counting the linked records..."
+            : nothing
+              ? "Nothing else is linked to it."
+              : `This also deletes ${listCounts(parts.filter((p) => !p.startsWith("no ")))}.`}
+        </p>
+      )}
     </ConfirmDialog>
   );
 }
@@ -84,10 +98,13 @@ export function DeleteContactDialog({ contact, onClose, onDeleted }: Common & { 
       title={blocked ? `${contact.name} can't be deleted yet` : `Delete ${contact.name}?`}
       confirmLabel="Delete contact"
       blocked={blocked}
-      busy={remove.isPending || impact.isLoading}
+      busy={remove.isPending}
+      disabled={!impact.data}
       onConfirm={() => remove.mutate(contact.id, doneHandlers(onClose, onDeleted, "Contact"))}
     >
-      {!impact.data ? (
+      {impact.error && !impact.data ? (
+        <ImpactError error={impact.error} />
+      ) : !impact.data ? (
         <p>Checking the linked records...</p>
       ) : blocked ? (
         <>

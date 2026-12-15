@@ -25,23 +25,21 @@ export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] })
   const today = left(followUps.today);
   const upcoming = left(followUps.upcoming);
 
-  function done(a: Activity) {
+  async function done(a: Activity) {
     // Leaves the list at once; comes back if the server refuses.
     setDoneIds((ids) => new Set(ids).add(a.id));
-    markDone.mutate(
-      { id: a.id, done: true },
-      {
-        onSuccess: () => toast.success("Follow-up done"),
-        onError: (e) => {
-          setDoneIds((ids) => {
-            const next = new Set(ids);
-            next.delete(a.id);
-            return next;
-          });
-          toast.error(errorMessage(e));
-        },
-      },
-    );
+    // Awaited, because callbacks passed to mutate() only run for the latest of several quick calls.
+    try {
+      await markDone.mutateAsync({ id: a.id, done: true });
+      toast.success("Follow-up done");
+    } catch (e) {
+      setDoneIds((ids) => {
+        const next = new Set(ids);
+        next.delete(a.id);
+        return next;
+      });
+      toast.error(errorMessage(e));
+    }
   }
 
   function row(a: Activity, late = false, isToday = false) {

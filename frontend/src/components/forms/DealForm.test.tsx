@@ -5,7 +5,7 @@ import type { Deal } from "../../lib/types";
 import { contact, org, renderWith } from "../../test/render";
 import { DealForm } from "./DealForm";
 
-const organizations = [org(1, "Kestrel Capital"), org(2, "Ferrous Works")];
+const organizations = [org(1, "Kestrel Capital"), org(2, "Ferrous Works"), org(3, "Harbor Retail")];
 const contacts = [contact(10, "Priya Raman", 1), contact(11, "Marcus Ohene", 1), contact(20, "Dana Whitfield", 2), contact(30, "Free Lancer", null)];
 
 const existing: Deal = {
@@ -63,6 +63,23 @@ it("warns and clears the contact when the organization changes", async () => {
   await user.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalled());
   expect(sentBody(fetchMock)).toMatchObject({ organization_id: 2, contact_id: null });
+});
+
+it("brings the contact back with their organization, and warns until then", async () => {
+  const { user, fetchMock } = setup({ deal: existing });
+  const choose = async (name: string) => {
+    await user.click(screen.getByRole("combobox", { name: /Organization/ }));
+    await user.click(screen.getByRole("option", { name }));
+  };
+  await choose("Ferrous Works");
+  await choose("Harbor Retail");
+  expect(screen.getByRole("status")).toHaveTextContent("Priya Raman doesn't work at Harbor Retail");
+  await choose("Kestrel Capital");
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "Main contact" })).toHaveTextContent("Priya Raman");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  expect(sentBody(fetchMock)).toMatchObject({ organization_id: 1, contact_id: 10 });
 });
 
 it("shows the lost reason only for Lost", async () => {

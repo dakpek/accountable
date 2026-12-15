@@ -10,7 +10,7 @@ Nothing has been built yet, so almost every file is new. `README.md` is the cour
 
 | File | Change |
 |---|---|
-| `package.json` | New. Workspaces `frontend` and `e2e`. Scripts `dev` (concurrently: `uv run uvicorn` and Vite), `seed` (`uv run python -m accountable.seed`), `test` (pytest, then Vitest, then Playwright, stopping on the first failure) |
+| `package.json` | New. Workspaces `frontend` and `e2e`. Scripts `dev` (concurrently: `uv run uvicorn` and Vite), `seed` (`uv run python -m accountable.seed`), `test` (pytest, then Vitest, then Playwright, carrying on if one fails, and failing if any did) |
 | `package-lock.json` | New, generated |
 | `pyproject.toml`, `uv.lock` | New. Python 3.12, FastAPI, uvicorn, SQLAlchemy, Pydantic; dev group with pytest and httpx |
 | `.gitignore` | Add `backend/data/*.db`, `backend/data/backups/`, `node_modules/`, `frontend/dist/`, `e2e/test-results/`, `e2e/playwright-report/`, `.venv/` |

@@ -22,7 +22,8 @@ function trim(n: number, digits: number): string {
 export function moneyShortBare(value: number): string {
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
-  if (abs >= 1_000_000) return `${sign}$${trim(abs / 1_000_000, abs >= 10_000_000 ? 1 : 2)}M`;
+  // From 999,500, thousands would round up to "1000K".
+  if (abs >= 999_500) return `${sign}$${trim(abs / 1_000_000, abs >= 10_000_000 ? 1 : 2)}M`;
   if (abs >= 1_000) return `${sign}$${trim(abs / 1_000, abs >= 100_000 ? 0 : 1)}K`;
   return `${sign}$${whole.format(abs)}`;
 }
@@ -90,6 +91,11 @@ export function relativeTime(value: string, now: Date = new Date()): string {
 export function plural(count: number, one: string, many: string = `${one}s`): string {
   if (count === 0) return `no ${many}`;
   return `${count} ${count === 1 ? one : many}`;
+}
+
+/** A website as a link. People often type it without the "https://". */
+export function websiteHref(website: string): string {
+  return /^https?:\/\//i.test(website) ? website : `https://${website}`;
 }
 
 export function initials(name: string | null | undefined): string {

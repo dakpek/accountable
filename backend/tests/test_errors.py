@@ -36,3 +36,16 @@ def test_422_plain_messages(client):
     r = client.get("/api/deals/abc")
     assert r.status_code == 422
     assert "whole number" in r.json()["detail"]
+
+
+def test_422_text_fields_must_be_text(client):
+    for value in (123, 0, False, ["x"], {"a": 1}):
+        r = client.post("/api/organizations", json={"name": value})
+        assert r.status_code == 422
+        assert r.json()["detail"] == "Name must be text"
+        r = client.post("/api/contacts", json={"name": "Priya", "job_title": value})
+        assert r.status_code == 422
+        assert r.json()["detail"] == "Job title must be text"
+    r = client.post("/api/organizations", json={"name": None})
+    assert r.status_code == 422
+    assert r.json()["detail"] == "Enter a name"

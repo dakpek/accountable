@@ -2,7 +2,7 @@ import { Building2, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { ApiError, errorMessage } from "../api/client";
+import { ApiError, errorMessage, isRecordId } from "../api/client";
 import { useDeal, useMoveDeal } from "../api/deals";
 import { useActions } from "../components/Actions";
 import { PageHeader } from "../components/layout/PageHeader";
@@ -31,7 +31,7 @@ export function DealPage() {
   const [askReason, setAskReason] = useState(false);
 
   if (isLoading) return <Loading />;
-  if (error instanceof ApiError && error.status === 404) return <MissingRecord what="deal" to="/deals" label="Back to deals" />;
+  if (!isRecordId(id) || (error instanceof ApiError && error.status === 404)) return <MissingRecord what="deal" to="/deals" label="Back to deals" />;
   if (error || !deal) return <LoadError error={error} />;
 
   const late = isLate(deal, todayIso());

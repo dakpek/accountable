@@ -34,6 +34,11 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   return data as T;
 }
 
+/** Whether an id from the address bar can belong to a record. "/deals/abc" can't, so there's nothing to ask for. */
+export function isRecordId(id: number): boolean {
+  return Number.isSafeInteger(id) && id > 0;
+}
+
 export const api = {
   get: <T>(path: string) => request<T>("GET", path),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),

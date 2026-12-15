@@ -52,6 +52,40 @@ Nits:
 4. An activity logged in the same minute as a stage change could show below it in the timeline. Activities now keep their seconds.
 5. The follow-ups "more" link counted today's items but opened a tab without them. It now shows the whole list in place.
 
+## Second review against `docs/REVIEW.md`, 15 December 2026
+
+Status: all fixed the same day, each code fix with a test. `npm test` is green: 123 pytest, 62 Vitest, 27 Playwright.
+
+Important:
+
+1. When the computer lost its connection, every save and page load paused without an error, even though the server is local. Forms stayed on "Saving...", moved cards looked saved, and a refresh lost the changes (R4, R5, R34). Requests no longer wait for an internet connection.
+2. If the counts of linked records couldn't be loaded, an organization could still be deleted without the dialog saying what goes with it (R22). The contact dialog had the same gap. Delete now stays off until the linked records are known, and the dialog says if they can't be checked.
+
+Nits:
+
+1. A website such as `httpie.io`, which starts with "http" but has no `http://`, opened a page inside the app. It now opens the website.
+2. A number sent to the API for a text field failed with a 500 instead of a plain 422 message. It now says, for example, "Name must be text".
+3. A link such as `/deals/abc` said "Deal must be a whole number" instead of saying the deal doesn't exist. Contact and organization links had the same problem. All three now say the record doesn't exist.
+4. `docs/plan.md` said `npm test` stops at the first failure. It carries on to the next suite, as `AGENTS.md` says. The plan is corrected.
+
+Also fixed: the SC3 record pages test sometimes failed, because it could check the page before or after the deal had loaded. It now waits for the deal and looks in its header.
+
+## Third review against `docs/REVIEW.md`, 15 December 2026
+
+Status: all fixed the same day, each with a test. `npm test` is green: 123 pytest, 64 Vitest, 29 Playwright.
+
+Important:
+
+1. In the deal form, changing the organization and changing it back removed the main contact, and the warning disappeared, so saving lost the contact silently (decision 7). Picking a third organization also hid the warning. The contact now comes back with their organization, and the warning stays until then.
+2. Opening a pipeline card with Enter also started a keyboard drag, which swallowed the next Space, Enter or Tab on the deal page (R36). Only Space picks a card up now.
+3. The Organizations table still opened a website such as `httpie.io` as a page inside the app. The second review's fix had only reached the organization's own page. Both now build the link the same way.
+
+Nits:
+
+1. When two follow-ups were ticked quickly on the dashboard and the server refused both, only one came back. The other looked done. Each one is now undone on its own.
+2. When a move to Lost failed, the dialog asking for a reason stayed open and still said the deal was Lost. It now closes.
+3. Amounts from $999,500 to $999,999 showed as "$1000K USD" in short form. They now show as "$1M USD".
+
 ## Known gaps
 
 - White text on Cerulean and Raspberry follows the brand, but at about 4:1 and 3.6:1 it is below the 4.5:1 usually advised for small text.

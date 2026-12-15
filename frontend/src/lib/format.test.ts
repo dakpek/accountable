@@ -9,6 +9,7 @@ import {
   plural,
   relativeTime,
   signedPercent,
+  websiteHref,
 } from "./format";
 
 describe("money", () => {
@@ -24,6 +25,9 @@ describe("money", () => {
     expect(moneyShort(950_000)).toBe("$950K USD");
     expect(moneyShort(96_400)).toBe("$96.4K USD");
     expect(moneyShort(918_000)).toBe("$918K USD");
+    expect(moneyShort(999_499)).toBe("$999K USD");
+    expect(moneyShort(999_500)).toBe("$1M USD");
+    expect(moneyShort(999_999)).toBe("$1M USD");
     expect(moneyShort(500)).toBe("$500 USD");
     expect(moneyShort(0)).toBe("$0 USD");
   });
@@ -84,5 +88,14 @@ describe("words", () => {
     expect(initials("Cher")).toBe("C");
     expect(initials("Mary Jo Kent")).toBe("MK");
     expect(initials(null)).toBe("");
+  });
+});
+
+describe("websiteHref", () => {
+  it("adds https:// unless the address already has http:// or https://", () => {
+    expect(websiteHref("https://example.com")).toBe("https://example.com");
+    expect(websiteHref("HTTP://example.com")).toBe("HTTP://example.com");
+    expect(websiteHref("example.com")).toBe("https://example.com");
+    expect(websiteHref("httpie.io")).toBe("https://httpie.io");
   });
 });

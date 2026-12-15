@@ -9,7 +9,7 @@ import { useOrganizations } from "../../api/organizations";
 import { todayIso, toIsoDate } from "../../lib/dates";
 import { dealSchema, parseWhole, type DealValues } from "../../lib/schemas";
 import { DEFAULT_PROBABILITY, STAGE_STYLE, STAGES, isOpen } from "../../lib/stages";
-import type { Deal, Stage } from "../../lib/types";
+import type { Contact, Deal, Stage } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { Combobox } from "../ui/Combobox";
 import { Dialog } from "../ui/Dialog";
@@ -37,7 +37,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
   const initialStage = deal?.stage ?? defaults?.stage ?? "new";
   const [probabilityEdited, setProbabilityEdited] = useState(false);
   const [closeDateEdited, setCloseDateEdited] = useState(false);
-  const [clearedContact, setClearedContact] = useState<string | null>(null);
+  const [clearedContact, setClearedContact] = useState<Contact | null>(null);
 
   /** The close date for a stage: today on a change to Won or Lost (R20), otherwise the deal's own date. */
   function closeDateAt(at: Stage): string {
@@ -66,13 +66,15 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
 
   function changeOrganization(next: number | null) {
     const contactId = getValues("contact_id");
-    const current = contacts.find((c) => c.id === contactId);
+    // A contact cleared by an earlier change counts too: it comes back with its organization.
+    const current = contacts.find((c) => c.id === contactId) ?? clearedContact;
     setValue("organization_id", next, { shouldValidate: formState.isSubmitted });
     if (current && current.organization_id !== next) {
       // Decision 7: the main contact must work at the deal's organization.
       setValue("contact_id", null);
-      setClearedContact(current.name);
-    } else if (next !== null) {
+      setClearedContact(current);
+    } else {
+      if (current) setValue("contact_id", current.id);
       setClearedContact(null);
     }
   }
@@ -161,7 +163,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
                   value={field.value}
                   onChange={(v) => {
                     field.onChange(v);
-                    if (v !== null) setClearedContact(null);
+                    setClearedContact(null);
                   }}
                   options={orgContacts.map((c) => ({ value: c.id, label: c.name, hint: c.job_title }))}
                   placeholder="No main contact"
@@ -177,7 +179,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
         </div>
         {clearedContact && (
           <Warning>
-            {clearedContact} doesn't work at {orgName ?? "this organization"}, so the deal will have no main contact. Choose
+            {clearedContact.name} doesn't work at {orgName ?? "this organization"}, so the deal will have no main contact. Choose
             someone at {orgName ?? "the new organization"}, or leave it empty.
           </Warning>
         )}

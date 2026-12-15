@@ -1,6 +1,7 @@
 import {
   DndContext,
   DragOverlay,
+  KeyboardCode,
   KeyboardSensor,
   PointerSensor,
   closestCenter,
@@ -32,6 +33,13 @@ import { LostReasonDialog } from "./LostReasonDialog";
 import { boardKeyboardCoordinates } from "./keyboard";
 import s from "./pipeline.module.css";
 
+/** Space alone picks a card up: Enter opens it (R36). */
+const KEYBOARD_CODES = {
+  start: [KeyboardCode.Space],
+  cancel: [KeyboardCode.Esc],
+  end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
+};
+
 type Items = Record<Stage, number[]>;
 
 function idsOf(deals: Deal[]): Items {
@@ -48,7 +56,11 @@ export function Board({ deals }: { deals: Deal[] }) {
   const actions = useActions();
   const today = todayIso();
   const { move } = useMoveDeal({
-    onError: (error) => toast.error(`The move wasn't saved. ${errorMessage(error)}`),
+    onError: (error, { id }) => {
+      toast.error(`The move wasn't saved. ${errorMessage(error)}`);
+      // The deal isn't Lost after all, so there's no reason to ask for.
+      setAskLost((asking) => (asking?.id === id ? null : asking));
+    },
   });
   const [dragItems, setDragItems] = useState<Items | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -91,7 +103,7 @@ export function Board({ deals }: { deals: Deal[] }) {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: boardKeyboardCoordinates }),
+    useSensor(KeyboardSensor, { coordinateGetter: boardKeyboardCoordinates, keyboardCodes: KEYBOARD_CODES }),
   );
 
   function containerOf(id: UniqueIdentifier, current: Items = items): Stage | undefined {

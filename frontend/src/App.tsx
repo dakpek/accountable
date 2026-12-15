@@ -16,7 +16,11 @@ import { Pipeline } from "./pages/Pipeline";
 
 const queryClient = new QueryClient({
   defaultOptions: {
+    // The server is on this computer, so requests work with no internet connection (R5).
+    // By default they would wait, unsaved, until the browser is back online.
+    mutations: { networkMode: "always" },
     queries: {
+      networkMode: "always",
       staleTime: 5_000,
       refetchOnWindowFocus: true,
       // A record that doesn't exist won't appear on a second try.

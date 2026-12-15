@@ -1,7 +1,7 @@
 """Request and response models. Validation messages are plain English, shown as they are."""
 
 from datetime import date, datetime
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
@@ -11,15 +11,18 @@ ActivityType = Literal["note", "call", "email"]
 AnyActivityType = Literal["note", "call", "email", "stage_change"]
 
 
-def _required_text(value: str, message: str) -> str:
-    value = (value or "").strip()
-    if not value:
+def _required_text(value: Any, message: str) -> Any:
+    value = _clean(value)
+    if value == "":
         raise ValueError(message)
     return value
 
 
-def _clean(value: Optional[str]) -> str:
-    return (value or "").strip()
+def _clean(value: Any) -> Any:
+    """Trim text. Anything else is left for Pydantic to refuse with a plain message."""
+    if value is None:
+        return ""
+    return value.strip() if isinstance(value, str) else value
 
 
 class Input(BaseModel):

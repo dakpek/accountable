@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Organization, OrganizationDetail, OrganizationImpact } from "../lib/types";
-import { api } from "./client";
+import { api, isRecordId } from "./client";
 import { invalidateAfter, keys } from "./keys";
 
 export interface OrganizationInput {
@@ -15,7 +15,7 @@ export function useOrganizations() {
 }
 
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
+  return useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`), enabled: isRecordId(id) });
 }
 
 export function fetchOrganizationImpact(id: number) {

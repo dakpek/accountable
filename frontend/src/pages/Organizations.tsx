@@ -5,7 +5,7 @@ import { PageHeader } from "../components/layout/PageHeader";
 import { Button } from "../components/ui/Button";
 import { LoadError, Loading } from "../components/ui/EmptyState";
 import { useOrganizations } from "../api/organizations";
-import { money } from "../lib/format";
+import { money, websiteHref } from "../lib/format";
 import type { Organization } from "../lib/types";
 
 export function Organizations() {
@@ -19,11 +19,11 @@ export function Organizations() {
       {
         id: "website",
         header: "Website",
-        value: (o) => o.website.replace(/^https?:\/\//, ""),
+        value: (o) => o.website.replace(/^https?:\/\//i, ""),
         cell: (o) =>
           o.website ? (
-            <a href={o.website.startsWith("http") ? o.website : `https://${o.website}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-              {o.website.replace(/^https?:\/\//, "")}
+            <a href={websiteHref(o.website)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+              {o.website.replace(/^https?:\/\//i, "")}
             </a>
           ) : null,
       },
