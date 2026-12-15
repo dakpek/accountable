@@ -1,0 +1,102 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { Deal } from "../../lib/types";
+import { contact, org, renderWith } from "../../test/render";
+import { DealForm } from "./DealForm";
+
+const organizations = [org(1, "Kestrel Capital"), org(2, "Ferrous Works")];
+const contacts = [contact(10, "Priya Raman", 1), contact(11, "Marcus Ohene", 1), contact(20, "Dana Whitfield", 2), contact(30, "Free Lancer", null)];
+
+const existing: Deal = {
+  id: 5,
+  name: "Risk reports",
+  organization_id: 1,
+  organization_name: "Kestrel Capital",
+  contact_id: 10,
+  contact_name: "Priya Raman",
+  stage: "proposal",
+  value: 47000,
+  probability: 40,
+  close_date: "2027-02-19",
+  lost_reason: "",
+  position: 0,
+};
+
+function setup(props: Partial<Parameters<typeof DealForm>[0]> = {}) {
+  // Saves echo the body back; the refetches that follow get empty lists.
+  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
+    new Response(init?.method && init.method !== "GET" ? (init.body as string) : "[]", { status: 200 }),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  renderWith(<DealForm onClose={() => {}} {...props} />, { organizations, contacts });
+  return { user: userEvent.setup(), fetchMock };
+}
+
+function sentBody(fetchMock: ReturnType<typeof vi.fn>) {
+  const call = fetchMock.mock.calls.find(([url]) => String(url).startsWith("/api/deals"));
+  return JSON.parse(String(call![1]!.body));
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+it("offers only contacts at the chosen organization", async () => {
+  const { user } = setup({ deal: existing });
+  await user.click(screen.getByRole("combobox", { name: "Main contact" }));
+  const list = screen.getByRole("listbox");
+  const options = within(list).getAllByRole("option").map((o) => o.textContent?.trim());
+  expect(options).toEqual(["No main contact", "Priya Raman", "Marcus Ohene"]);
+});
+
+it("needs an organization before a contact can be chosen", () => {
+  setup();
+  expect(screen.getByRole("combobox", { name: "Main contact" })).toBeDisabled();
+  expect(screen.getByText("Choose the organization first")).toBeInTheDocument();
+});
+
+it("warns and clears the contact when the organization changes", async () => {
+  const { user, fetchMock } = setup({ deal: existing });
+  await user.click(screen.getByRole("combobox", { name: /Organization/ }));
+  await user.click(screen.getByRole("option", { name: "Ferrous Works" }));
+  expect(screen.getByRole("status")).toHaveTextContent("Priya Raman doesn't work at Ferrous Works");
+  expect(screen.getByRole("combobox", { name: "Main contact" })).toHaveTextContent("No main contact");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  expect(sentBody(fetchMock)).toMatchObject({ organization_id: 2, contact_id: null });
+});
+
+it("shows the lost reason only for Lost", async () => {
+  const { user } = setup({ deal: existing });
+  expect(screen.queryByLabelText("Lost reason")).not.toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText(/Stage/), "lost");
+  expect(screen.getByLabelText("Lost reason")).toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText(/Stage/), "won");
+  expect(screen.queryByLabelText("Lost reason")).not.toBeInTheDocument();
+});
+
+it("lets the probability follow the stage until it is typed", async () => {
+  const { user, fetchMock } = setup({ deal: existing });
+  const probability = screen.getByLabelText("Probability of close");
+  await user.selectOptions(screen.getByLabelText(/Stage/), "negotiation");
+  expect(probability).toHaveValue("60");
+  await user.clear(probability);
+  await user.type(probability, "75");
+  await user.selectOptions(screen.getByLabelText(/Stage/), "qualified");
+  expect(probability).toHaveValue("75");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  expect(sentBody(fetchMock)).toMatchObject({ stage: "qualified", probability: 75, probability_edited: true });
+});
+
+it("starts a new deal at the column's stage with its probability", () => {
+  setup({ defaults: { stage: "proposal", organization_id: 1 } });
+  expect(screen.getByLabelText(/Stage/)).toHaveValue("proposal");
+  expect(screen.getByLabelText("Probability of close")).toHaveValue("40");
+});
+
+it("shows plain errors under the fields", async () => {
+  const { user } = setup();
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Enter a name")).toBeInTheDocument();
+  expect(screen.getAllByRole("alert").map((a) => a.textContent)).toContain("Choose an organization");
+  expect(screen.getByText("Enter a value in whole dollars, 0 or more")).toBeInTheDocument();
+});

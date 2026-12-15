@@ -1,0 +1,64 @@
+/* Accountable brand tokens. Light mode only (the intent leaves dark mode out of the MVP). */
+:root {
+  /* Brand colors */
+  --sea: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+
+  /* Darkened shades for text and thin lines: each reaches 4.5:1 on white */
+  --sea-ink: #057a5b;
+  --marigold-ink: #8a5a00;
+  --coral-ink: #b4482a;
+  --cerulean-ink: #0e7194;
+  --raspberry-ink: #c42850;
+
+  /* Pale tints for badges and highlights */
+  --sea-pale: #e0f8f1;
+  --marigold-pale: #fff6e3;
+  --coral-pale: #feeee9;
+  --cerulean-pale: #dbedf3;
+  --raspberry-pale: #fde3ea;
+  --midnight-pale: #dae2e4;
+  --late-card: #fff1f4;
+
+  /* Ink and surfaces */
+  --ink: var(--midnight);
+  --ink-soft: #4c727e; /* Midnight at about 72% on white, 5.2:1 */
+  --ink-faint: #8aa3ab;
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --card: #f6f9f9;
+  --line: #eef2f3;
+  --line-strong: #dde6e8;
+  --control: #a9bcc2;
+
+  /* Shape */
+  --radius-panel: 18px;
+  --radius-column: 16px;
+  --radius-card: 11px;
+  --radius-control: 10px;
+  --radius-small: 6px;
+  --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.05);
+  --shadow-raised: 0 4px 12px rgba(7, 59, 76, 0.08), 0 16px 40px rgba(7, 59, 76, 0.14);
+  --shadow-drag: 0 14px 34px rgba(7, 59, 76, 0.22);
+  --focus: 0 0 0 3px rgba(6, 214, 160, 0.45);
+
+  /* Spacing, on a 4 px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Type */
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

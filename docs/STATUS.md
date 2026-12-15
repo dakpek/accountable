@@ -1,6 +1,60 @@
-The project has not started being built yet.
+The MVP described in `docs/plan.md` is built: all ten phases are done and every test in the plan's Proof section passes.
 
-- Intent clarified (`docs/intent.md`): rules for deleting records, stage probabilities, optional links, lost reason, dashboard range, sample data size, and the bar for real daily use.
-- Spec written (`docs/spec.md`): requirements, design and architecture, with 11 decisions at the top, all answered.
-- Three mockups of the dashboard and pipeline in `docs/mockups/` (A midnight rail, B written summary, C pipeline first), each with a screenshot. Mockup B (written summary) chosen and recorded in `docs/spec.md`.
-- Plan written (`docs/plan.md`): files that change, ten phases of work, risks and proof (pytest, Vitest and one Playwright spec per success criterion). No code yet.
+## Done
+
+- Intent, spec (mockup B chosen) and plan, in `docs/`.
+- Phase 1: npm workspaces (`frontend`, `e2e`), uv project, `npm run dev`, `npm test` running pytest, Vitest and Playwright.
+- Phase 2: SQLite tables (SQLAlchemy Core), stages, and services with every business rule (R16, R19, R20, R22 to R24, decisions 6 and 7, positions).
+- Phase 3: JSON API under `/api` with plain `{detail}` errors (404, 409, 422).
+- Phase 4: sample data generator (fixed seed, dates relative to today), seeding of a new database on startup, `npm run seed` with a backup and `--empty`.
+- Phase 5: dashboard figures at `GET /api/dashboard?today=YYYY-MM-DD`.
+- Phase 6: app shell, sidebar with counts, design tokens, shared UI (buttons, badges, dialogs, menus, fields, searchable pickers).
+- Phase 7: Organizations, Contacts and Deals tables (search, sort, status filter), record pages, forms with plain-language errors, delete dialogs (organization counts, blocked contact).
+- Phase 8: pipeline board with drag between and within columns (mouse and keyboard), totals that update before the save, a Lost reason dialog, Late badges.
+- Phase 9: dashboard as in mockup B: written summary, pipeline bar, 12-month chart (revenue line over won and lost bars), funnel, follow-ups, recent activity.
+- Phase 10: Playwright specs `sc1` to `sc7`, which fail on any console error. `npm test` is green: 117 pytest, 54 Vitest, 21 Playwright. A clean copy starts with `npm install` and `npm run dev`.
+
+## SC8 walk-through, 15 December 2026
+
+Every section and action was used in Chrome with the console open: dashboard, pipeline drags (to another column, within a column, to Lost), the tables and record pages, every form and delete dialog, error states, and the app with an empty database. What was found and fixed:
+
+- A drag onto the first card of a neighboring column could flip the card between the two columns until React stopped it. The board now finds the column under the pointer before the nearest card.
+- The 12-month chart was two stacked charts. It is now one chart, with the current-month band and label through both parts, as in mockup B.
+- The follow-ups panel showed every upcoming item. It now shows the first four, with a link to the rest.
+- Sample data put emails on closed deals months after they closed. Activity on a closed deal is now dated while it was open (with a test).
+- A link to a deleted record showed "Loading..." while the request was retried. Missing records are no longer retried.
+- Dialogs opened with focus on the close button. Focus now starts on the first field, or on Cancel in a delete dialog.
+
+## Comparison with mockup B, 15 December 2026
+
+The dashboard and pipeline were compared with the mockup at 1440 px. Fixed: New and Lost headers and red badges use the brand's Cerulean and Raspberry; the chart has its "deals" label, smaller bars, and a band that holds the month's label; the three bottom panels are the same height; the pipeline bar no longer cuts off a stage's value; columns are at least 780 px tall, take drops anywhere, and keep "+ Add deal" under the last card; a dragged card is white; Pipeline and Deals icons follow the mockup.
+
+Kept on purpose: the pipeline bar (R41), ten recent entries (R43), links slightly darker than Cerulean for legibility, and a sidebar that stays in view instead of running the full page height.
+
+## Known gaps
+
+- White text on Cerulean and Raspberry follows the brand, but at about 4:1 and 3.6:1 it is below the 4.5:1 usually advised for small text.
+
+- Opening a link to a deleted record logs the browser's own "404 (Not Found)" line in the console. The page shows a plain message, and the app can't hide the browser's line.
+- `npm install` reports that the `fsevents` install script was blocked. It is optional and nothing needs it.
+
+## Notes
+
+- R6 asks for a dark mode toggle, but the intent lists dark mode as out of scope. Only light mode is built, with colors kept in tokens. Correct R6 in the spec if that is right.
+- The sample data has 36 deals, not 30: the plan asks for won and lost deals in each of the last 12 months with more won than lost (25 closed), and the pipeline needs open deals at every stage.
+- Creating a deal writes an "Added at New" entry to its timeline, so every deal has a full stage history for the funnel.
+- The end-to-end tests run their own backend (port 8100) and Vite server (port 5180) on `e2e/.data/e2e.db`, so `npm test` works while `npm run dev` is running. Screenshots of each page are saved to `e2e/screenshots/` for review.
+
+## How to run
+
+Needs uv and Node 24.15 or later (`.nvmrc` pins 26: run `nvm install` in the project folder, and in each new terminal `nvm use`).
+
+```
+npm install
+npm run dev            # backend on 127.0.0.1:8000, app on http://localhost:5173
+npm run seed           # back up the database, then reset it to the sample data
+npm run seed -- --empty  # back up, then reset to an empty database
+npm test               # pytest, then Vitest, then Playwright (uses its own database)
+```
+
+The database is `backend/data/accountable.db` (set `ACCOUNTABLE_DB` to use another file). Backups go to `backend/data/backups/`.

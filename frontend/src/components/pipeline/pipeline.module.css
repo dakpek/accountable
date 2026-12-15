@@ -1,0 +1,199 @@
+.chips {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+.chip {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 8px 14px;
+  box-shadow: var(--shadow-panel);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+.chip b {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  color: var(--midnight);
+  letter-spacing: -0.02em;
+}
+.scroller {
+  overflow-x: auto;
+  margin: 0 -16px -16px 0;
+  padding: 0 16px 16px 0;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(176px, 1fr));
+  gap: 12px;
+  align-items: start;
+  min-width: 1116px;
+}
+.column {
+  background: var(--panel);
+  border-radius: var(--radius-column);
+  box-shadow: var(--shadow-panel);
+  padding: 8px;
+  min-height: 780px;
+  display: flex;
+  flex-direction: column;
+}
+.columnOver {
+  box-shadow: 0 0 0 2px var(--sea-pale), var(--shadow-panel);
+}
+.head {
+  border-radius: var(--radius-card);
+  padding: 11px 12px;
+  margin-bottom: 8px;
+}
+.headName {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 14px;
+}
+.headName span:last-child {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.headValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.headExpected {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card {
+  border-radius: var(--radius-card);
+  padding: 11px 12px;
+  background: var(--card);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background-color 0.12s, box-shadow 0.12s;
+}
+.card:hover {
+  background: #eef3f4;
+}
+.card:focus-visible {
+  box-shadow: var(--focus);
+}
+.cardLate {
+  background: var(--late-card);
+}
+.cardLate:hover {
+  background: #ffe7ed;
+}
+.cardName {
+  font-weight: 600;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.cardOrg {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.cardRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 10px;
+}
+.cardValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cardProb {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.prob {
+  height: 4px;
+  background: #e3eaec;
+  border-radius: 2px;
+  margin: 6px 0 8px;
+  overflow: hidden;
+}
+.prob span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.2s;
+}
+.cardFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.cardLate .cardFoot > span:first-child {
+  color: var(--raspberry-ink);
+  font-weight: 600;
+}
+.who {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+.reason {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 6px;
+}
+.dragging,
+.dragging:hover {
+  background: #fff;
+  box-shadow: var(--shadow-drag);
+  transform: rotate(2deg);
+  cursor: grabbing;
+}
+.slot {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--sea);
+  margin: 2px 4px;
+}
+.add {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 8px;
+  font: 600 13px var(--font-sans);
+  color: var(--sea-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.add:hover {
+  background: var(--sea-pale);
+}
+.emptyColumn {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ink-faint);
+  font-size: 16px;
+  padding: 14px 6px;
+}

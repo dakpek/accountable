@@ -1,0 +1,98 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dayLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  margin-bottom: 4px;
+}
+.entries {
+  position: relative;
+}
+.entries::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: var(--line);
+  border-radius: 1px;
+}
+.entry {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 8px 0;
+}
+.icon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fff;
+}
+.icon svg {
+  width: 15px;
+  height: 15px;
+}
+.body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 5px;
+}
+.description {
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.stageText {
+  font-weight: 500;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.followUp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  width: fit-content;
+  font-size: 12.5px;
+}
+.followUp .date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.overdue {
+  background: var(--raspberry-pale);
+  color: var(--raspberry-ink);
+  font-weight: 600;
+}
+.doneText {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+.followUp button {
+  margin-top: 0;
+}

@@ -1,0 +1,25 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "workspaces": [
+    "frontend",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors cyan,green --kill-others-on-fail \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "uv run uvicorn accountable.main:app --app-dir backend --host 127.0.0.1 --port 8000 --reload --reload-dir backend/accountable",
+    "dev:web": "npm run dev -w frontend",
+    "seed": "uv run --directory backend python -m accountable.seed",
+    "test": "concurrently --max-processes 1 --names api,web,e2e --prefix-colors cyan,green,magenta \"npm:test:api\" \"npm:test:web\" \"npm:test:e2e\"",
+    "test:api": "uv run pytest -q",
+    "test:web": "npm run test -w frontend -- --allowOnly=false",
+    "test:e2e": "npm run test -w e2e -- --forbid-only"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
