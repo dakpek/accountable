@@ -1,8 +1,8 @@
-The MVP described in `docs/plan.md` is built: all ten phases are done and every test in the plan's Proof section passes.
+The MVP described in `docs/changes/mvp/plan.md` is built: all ten phases are done and every test in the plan's Proof section passes.
 
 ## Done
 
-- Intent, spec (mockup B chosen) and plan, in `docs/`.
+- Intent and plan in `docs/changes/mvp/`, and the spec (mockup B chosen) in `docs/spec.md`.
 - Phase 1: npm workspaces (`frontend`, `e2e`), uv project, `npm run dev`, `npm test` running pytest, Vitest and Playwright.
 - Phase 2: SQLite tables (SQLAlchemy Core), stages, and services with every business rule (R16, R19, R20, R22 to R24, decisions 6 and 7, positions).
 - Phase 3: JSON API under `/api` with plain `{detail}` errors (404, 409, 422).
@@ -13,6 +13,7 @@ The MVP described in `docs/plan.md` is built: all ten phases are done and every 
 - Phase 8: pipeline board with drag between and within columns (mouse and keyboard), totals that update before the save, a Lost reason dialog, Late badges.
 - Phase 9: dashboard as in mockup B: written summary, pipeline bar, 12-month chart (revenue line over won and lost bars), funnel, follow-ups, recent activity.
 - Phase 10: Playwright specs `sc1` to `sc7`, which fail on any console error. A clean copy starts with `npm install` and `npm run dev`.
+- Docs reorganized for future changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder, `docs/changes/<branch name>/`, with its intent and plan. No code changed.
 
 ## SC8 walk-through, 15 December 2026
 

@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-How to build what `docs/spec.md` describes, for the intent in `docs/intent.md`. Requirement numbers (R1 to R49) and decision numbers refer to the spec. Success criteria (SC1 to SC8) refer to the intent.
+How to build what `docs/spec.md` describes, for the intent in `docs/changes/mvp/intent.md`. Requirement numbers (R1 to R49) and decision numbers refer to the spec. Success criteria (SC1 to SC8) refer to the intent.
 
 ## Files that change
 
@@ -15,7 +15,7 @@ Nothing has been built yet, so almost every file is new. `README.md` is the cour
 | `pyproject.toml`, `uv.lock` | New. Python 3.12, FastAPI, uvicorn, SQLAlchemy, Pydantic; dev group with pytest and httpx |
 | `.gitignore` | Add `backend/data/*.db`, `backend/data/backups/`, `node_modules/`, `frontend/dist/`, `e2e/test-results/`, `e2e/playwright-report/`, `.venv/` |
 | `docs/STATUS.md` | Updated at the end of each phase. Gains a "How to run" section: `npm install`, then `npm run dev`, `npm run seed`, `npm run seed -- --empty`, `npm test` |
-| `docs/plan.md` | This file |
+| `docs/changes/mvp/plan.md` | This file |
 
 ### Backend (`backend/`)
 
