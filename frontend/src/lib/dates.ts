@@ -29,6 +29,11 @@ export function toLocalInput(d: Date): string {
   return format(d, "yyyy-MM-dd'T'HH:mm");
 }
 
+/** "2026-12-15T09:30:45", the local time as the server keeps it. */
+export function toLocalSeconds(d: Date): string {
+  return format(d, "yyyy-MM-dd'T'HH:mm:ss");
+}
+
 /** A deal still open after its close date. A deal due today isn't late yet. */
 export function isLate(deal: Pick<Deal, "stage" | "close_date">, today: string = todayIso()): boolean {
   return isOpen(deal.stage) && deal.close_date < today;

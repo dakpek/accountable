@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, getJson, localToday, resetData, test } from "../fixtures";
+import { expect, getJson, localToday, pick, resetData, test } from "../fixtures";
 
 test.beforeAll(() => resetData());
 
@@ -55,4 +55,20 @@ test("SC6: the dashboard's figures match the data, and change with it", async ({
   expect(after.summary.overdue_follow_ups).toBe(before.summary.overdue_follow_ups + 1);
   await expect(page.getByTestId("summary-sentence")).toContainText(money(after.summary.won_value));
   await checkFigures(page, after);
+});
+
+test("SC6: a deal added as Won counts in this month's figures", async ({ page, request }) => {
+  const won = async () =>
+    (await getJson<{ summary: { won_count: number; won_value: number } }>(request, `/dashboard?today=${localToday()}`)).summary;
+  const before = await won();
+  await page.goto("/deals");
+  await page.getByRole("button", { name: "New deal +" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/^Name/).fill("Signed on the spot");
+  await pick(page, /^Organization/, "Ferrous Works");
+  await dialog.getByLabel(/^Value/).fill("5000");
+  await dialog.getByLabel(/^Stage/).selectOption("won");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  expect(await won()).toMatchObject({ won_count: before.won_count + 1, won_value: before.won_value + 5000 });
 });

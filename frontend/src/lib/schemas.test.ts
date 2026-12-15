@@ -52,6 +52,9 @@ describe("deal form", () => {
     for (const value of ["", "-5", "10.5", "abc"]) {
       expect(errors(dealSchema.safeParse({ ...ok, value }))).toEqual({ value: "Enter a value in whole dollars, 0 or more" });
     }
+    expect(errors(dealSchema.safeParse({ ...ok, value: "1000000000001" }))).toEqual({
+      value: "Enter a value of $1,000,000,000,000 USD or less",
+    });
     for (const probability of ["", "101", "-1", "5.5"]) {
       expect(errors(dealSchema.safeParse({ ...ok, probability }))).toEqual({
         probability: "Enter a probability from 0 to 100",

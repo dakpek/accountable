@@ -31,6 +31,12 @@ def test_path_comes_from_environment(tmp_path, monkeypatch):
     assert target.exists()
 
 
+def test_relative_path_is_the_same_from_any_folder(tmp_path, monkeypatch):
+    monkeypatch.setenv("ACCOUNTABLE_DB", "my.db")
+    monkeypatch.chdir(tmp_path)
+    assert db.db_path() == db.REPO_ROOT / "my.db"
+
+
 def test_default_path_is_backend_data(monkeypatch):
     monkeypatch.delenv("ACCOUNTABLE_DB")
     assert db.db_path() == db.DEFAULT_DB_PATH

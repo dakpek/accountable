@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { todayIso } from "../../lib/dates";
 import type { Deal } from "../../lib/types";
 import { contact, org, renderWith } from "../../test/render";
 import { DealForm } from "./DealForm";
@@ -99,4 +100,30 @@ it("shows plain errors under the fields", async () => {
   expect(await screen.findByText("Enter a name")).toBeInTheDocument();
   expect(screen.getAllByRole("alert").map((a) => a.textContent)).toContain("Choose an organization");
   expect(screen.getByText("Enter a value in whole dollars, 0 or more")).toBeInTheDocument();
+});
+
+it("closes a new Won deal today, and goes back to the expected date when reopened", async () => {
+  const { user } = setup();
+  const expected = (screen.getByLabelText(/close date/i) as HTMLInputElement).value;
+  await user.selectOptions(screen.getByLabelText(/Stage/), "won");
+  expect(screen.getByLabelText(/close date/i)).toHaveValue(todayIso());
+  await user.selectOptions(screen.getByLabelText(/Stage/), "new");
+  expect(screen.getByLabelText(/close date/i)).toHaveValue(expected);
+});
+
+it("keeps a close date typed before the stage changes", async () => {
+  const { user, fetchMock } = setup({ deal: existing });
+  fireEvent.change(screen.getByLabelText(/close date/i), { target: { value: "2026-12-01" } });
+  await user.selectOptions(screen.getByLabelText(/Stage/), "won");
+  expect(screen.getByLabelText(/close date/i)).toHaveValue("2026-12-01");
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  expect(sentBody(fetchMock)).toMatchObject({ close_date: "2026-12-01", close_date_edited: true });
+});
+
+it("restores a probability set by hand when the stage is changed back", async () => {
+  const { user } = setup({ deal: { ...existing, probability: 77 } });
+  await user.selectOptions(screen.getByLabelText(/Stage/), "won");
+  await user.selectOptions(screen.getByLabelText(/Stage/), "proposal");
+  expect(screen.getByLabelText("Probability of close")).toHaveValue("77");
 });

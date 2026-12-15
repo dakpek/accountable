@@ -7,7 +7,7 @@
       "Read(./.env)"
     ],
     "ask": [
-      "Bas(git push *)"
+      "Bash(git push *)"
     ]
   },
   "enabledPlugins": {

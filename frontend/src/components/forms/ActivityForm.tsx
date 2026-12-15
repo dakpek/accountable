@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { useSaveActivity } from "../../api/activities";
 import { useContacts } from "../../api/contacts";
 import { useDeals } from "../../api/deals";
-import { toLocalInput } from "../../lib/dates";
+import { parseLocalDateTime, toLocalInput, toLocalSeconds } from "../../lib/dates";
 import { activitySchema, type ActivityValues } from "../../lib/schemas";
 import { ACTIVITY_TYPES, TYPE_STYLE } from "../../lib/stages";
 import type { Activity, ActivityType } from "../../lib/types";
@@ -32,6 +33,8 @@ export function ActivityForm({ activity, defaults, onClose }: Props) {
   const save = useSaveActivity();
   const contacts = useContacts().data ?? [];
   const deals = useDeals().data ?? [];
+  // The field shows minutes. The seconds are kept too, so entries in the same minute stay in order.
+  const [initialTime] = useState(() => activity?.occurred_at ?? toLocalSeconds(new Date()));
   const { register, handleSubmit, control, formState, setValue } = useForm<ActivityValues>({
     resolver: zodResolver(activitySchema),
     defaultValues: {
@@ -39,7 +42,7 @@ export function ActivityForm({ activity, defaults, onClose }: Props) {
       contact_id: activity ? activity.contact_id : (defaults?.contact_id ?? null),
       deal_id: activity ? activity.deal_id : (defaults?.deal_id ?? null),
       description: activity?.description ?? "",
-      occurred_at: activity ? activity.occurred_at.slice(0, 16) : toLocalInput(new Date()),
+      occurred_at: toLocalInput(parseLocalDateTime(initialTime)),
       follow_up_date: activity?.follow_up_date ?? "",
       done: activity?.done ?? false,
     },
@@ -54,6 +57,7 @@ export function ActivityForm({ activity, defaults, onClose }: Props) {
         id: activity?.id,
         data: {
           ...parsed,
+          occurred_at: parsed.occurred_at === initialTime.slice(0, 16) ? initialTime : parsed.occurred_at,
           follow_up_date: parsed.follow_up_date || null,
           done: parsed.follow_up_date ? parsed.done : false,
         },

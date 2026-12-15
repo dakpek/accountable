@@ -6,9 +6,9 @@ import { toast } from "sonner";
 import { useContacts } from "../../api/contacts";
 import { useSaveDeal } from "../../api/deals";
 import { useOrganizations } from "../../api/organizations";
-import { toIsoDate } from "../../lib/dates";
+import { todayIso, toIsoDate } from "../../lib/dates";
 import { dealSchema, parseWhole, type DealValues } from "../../lib/schemas";
-import { DEFAULT_PROBABILITY, STAGE_STYLE, STAGES } from "../../lib/stages";
+import { DEFAULT_PROBABILITY, STAGE_STYLE, STAGES, isOpen } from "../../lib/stages";
 import type { Deal, Stage } from "../../lib/types";
 import { Button } from "../ui/Button";
 import { Combobox } from "../ui/Combobox";
@@ -36,7 +36,14 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
   const contacts = useContacts().data ?? [];
   const initialStage = deal?.stage ?? defaults?.stage ?? "new";
   const [probabilityEdited, setProbabilityEdited] = useState(false);
+  const [closeDateEdited, setCloseDateEdited] = useState(false);
   const [clearedContact, setClearedContact] = useState<string | null>(null);
+
+  /** The close date for a stage: today on a change to Won or Lost (R20), otherwise the deal's own date. */
+  function closeDateAt(at: Stage): string {
+    if (!isOpen(at) && at !== deal?.stage) return todayIso();
+    return deal?.close_date ?? toIsoDate(addMonths(new Date(), 1));
+  }
 
   const { register, handleSubmit, control, formState, setValue, getValues } = useForm<DealValues>({
     resolver: zodResolver(dealSchema),
@@ -47,7 +54,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
       stage: initialStage,
       value: deal ? String(deal.value) : "",
       probability: String(deal?.probability ?? DEFAULT_PROBABILITY[initialStage]),
-      close_date: deal?.close_date ?? toIsoDate(addMonths(new Date(), 1)),
+      close_date: closeDateAt(initialStage),
       lost_reason: deal?.lost_reason ?? "",
     },
   });
@@ -72,8 +79,9 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
 
   function changeStage(next: Stage) {
     setValue("stage", next);
-    // R16: the probability follows the stage unless it was typed in.
-    if (!probabilityEdited) setValue("probability", String(DEFAULT_PROBABILITY[next]));
+    // R16: the probability follows the stage unless it was typed in. Back at the saved stage, it's as saved.
+    if (!probabilityEdited) setValue("probability", String(next === deal?.stage ? deal.probability : DEFAULT_PROBABILITY[next]));
+    if (!closeDateEdited) setValue("close_date", closeDateAt(next));
   }
 
   const submit = handleSubmit((values) => {
@@ -90,6 +98,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
           probability: Number(parsed.probability),
           probability_edited: probabilityEdited,
           close_date: parsed.close_date,
+          close_date_edited: closeDateEdited,
           lost_reason: parsed.stage === "lost" ? parsed.lost_reason : "",
         },
       },
@@ -211,7 +220,7 @@ export function DealForm({ deal, defaults, onClose, onSaved }: Props) {
             required
             error={errors.close_date?.message}
           >
-            <Input id="deal-close" type="date" mono invalid={!!errors.close_date} {...register("close_date")} />
+            <Input id="deal-close" type="date" mono invalid={!!errors.close_date} {...register("close_date", { onChange: () => setCloseDateEdited(true) })} />
           </Field>
         </div>
         {stage === "lost" && (

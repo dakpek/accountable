@@ -35,7 +35,7 @@ Mockup B, "Written summary" (`docs/mockups/b-written-summary.html` and `.png`), 
 - R3. Dates are shown as `12 Dec 2026`. "Today", "overdue" and "late" use the computer's local date.
 - R4. Every change is saved to the database at once. It's still there after a refresh and after a restart.
 - R5. Nothing needs the internet once it's installed. Fonts are bundled with the app, not loaded from Google Fonts at runtime.
-- R6. Both light mode and dark mode, decided by the user with a small toggle at the top, designed for screens 1280 px wide and wider. It should still work down to 1024 px.
+- R6. Light mode only, designed for screens 1280 px wide and wider. It should still work down to 1024 px.
 
 ### Tables (Organizations, Contacts, Deals)
 

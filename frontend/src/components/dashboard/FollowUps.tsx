@@ -16,6 +16,7 @@ type Tab = "overdue" | "today" | "upcoming";
 /** Follow-ups not yet done (R42): overdue first, then coming up. A tab narrows the list. */
 export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] }) {
   const [tab, setTab] = useState<Tab | "">("");
+  const [showAll, setShowAll] = useState(false);
   const [doneIds, setDoneIds] = useState<Set<number>>(new Set());
   const markDone = useMarkDone();
 
@@ -61,8 +62,8 @@ export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] })
   }
 
   const allComingUp = [...(tab === "" || tab === "today" ? today.map((a) => row(a, false, true)) : []), ...(tab === "" || tab === "upcoming" ? upcoming.map((a) => row(a)) : [])];
-  // The full list is under the tabs; the default view keeps the panel short.
-  const limit = tab === "" ? 4 : Infinity;
+  // The default view keeps the panel short until the rest is asked for.
+  const limit = tab === "" && !showAll ? 4 : Infinity;
   const comingUp = allComingUp.slice(0, limit);
   const more = allComingUp.length - comingUp.length;
   const overdueRows = tab === "" || tab === "overdue" ? overdue.map((a) => row(a, true)) : [];
@@ -91,7 +92,7 @@ export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] })
               {overdueRows.length > 0 && <div className={s.group}>Coming up</div>}
               <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{comingUp}</ul>
               {more > 0 && (
-                <button type="button" className={s.more} onClick={() => setTab("upcoming")}>
+                <button type="button" className={s.more} onClick={() => setShowAll(true)}>
                   {more} more in the next 14 days
                 </button>
               )}

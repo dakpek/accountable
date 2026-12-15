@@ -122,7 +122,7 @@ export function ContactForm({ contact, defaults, onClose, onSaved }: Props) {
             )}
           />
         </Field>
-        <ServerError error={save.error} />
+        <ServerError error={save.error} onNavigate={onClose} />
       </form>
     </Dialog>
   );

@@ -94,7 +94,12 @@ export function DealPage() {
             className={p.stageOption}
             style={deal.stage === stage ? { background: STAGE_STYLE[stage].pale, color: STAGE_STYLE[stage].ink } : undefined}
             disabled={move.isPending}
-            onClick={() => (stage === "lost" ? setAskReason(true) : changeStage(stage))}
+            onClick={() => {
+              // Already at this stage: nothing to change. Edit changes a lost reason.
+              if (stage === deal.stage) return;
+              if (stage === "lost") setAskReason(true);
+              else changeStage(stage);
+            }}
           >
             <span className={p.stageDot} style={{ background: STAGE_STYLE[stage].color }} aria-hidden />
             {STAGE_STYLE[stage].label}

@@ -26,13 +26,19 @@ export const contactSchema = z.object({
 });
 export type ContactValues = z.input<typeof contactSchema>;
 
+/** The same limit as the backend. */
+const MAX_VALUE = 1_000_000_000_000;
+
 export const dealSchema = z
   .object({
     name,
     organization_id: z.number().nullable(),
     contact_id: z.number().nullable(),
     stage: z.enum(["new", "qualified", "proposal", "negotiation", "won", "lost"], "Choose a stage"),
-    value: text.refine((v) => /^\d+$/.test(v.replace(/,/g, "")), "Enter a value in whole dollars, 0 or more"),
+    value: text.refine((v) => /^\d+$/.test(v.replace(/,/g, "")), "Enter a value in whole dollars, 0 or more").refine(
+      (v) => !(parseWhole(v) > MAX_VALUE),
+      "Enter a value of $1,000,000,000,000 USD or less",
+    ),
     probability: text.refine((v) => /^\d+$/.test(v) && Number(v) <= 100, "Enter a probability from 0 to 100"),
     close_date: z.string().min(1, "Choose a close date"),
     lost_reason: text,

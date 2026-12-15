@@ -33,6 +33,9 @@ def stage_entries(conn, deal_id):
         ({"value": -1}, "whole dollars, 0 or more"),
         ({"value": 10.5}, "whole dollars, 0 or more"),
         ({"value": "abc"}, "whole dollars, 0 or more"),
+        ({"value": float("inf")}, "whole dollars, 0 or more"),
+        ({"value": float("nan")}, "whole dollars, 0 or more"),
+        ({"value": 10**20}, "USD or less"),
         ({"probability": 101}, "from 0 to 100"),
         ({"probability": -5}, "from 0 to 100"),
         ({"organization_id": None}, "Choose an organization"),
@@ -150,6 +153,12 @@ def test_close_date_typed_with_stage_change_is_kept(conn, build):
     deal = build.deal(build.org())
     won = svc.update_deal(conn, deal["id"], payload(deal, stage="won", close_date=date(2026, 12, 1)))
     assert won["close_date"] == date(2026, 12, 1)
+
+
+def test_unchanged_close_date_is_kept_when_typed(conn, build):
+    deal = build.deal(build.org(), close_date=date(2026, 12, 14))
+    won = svc.update_deal(conn, deal["id"], payload(deal, stage="won", close_date_edited=True))
+    assert won["close_date"] == date(2026, 12, 14)
 
 
 def test_lost_reason_only_for_lost(conn, build):

@@ -172,7 +172,12 @@ def update_deal(conn: Connection, deal_id: int, data: DealIn) -> dict:
         stage_values = _change_stage_values(data.stage)
         if probability_edited and data.probability is not None:
             stage_values["probability"] = data.probability
-        if data.close_date != current["close_date"]:
+        close_date_edited = (
+            data.close_date_edited
+            if data.close_date_edited is not None
+            else data.close_date != current["close_date"]
+        )
+        if close_date_edited:
             stage_values.pop("close_date", None)
         stage_values.pop("lost_reason", None)
         values.update(stage_values)

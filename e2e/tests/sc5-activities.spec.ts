@@ -66,3 +66,14 @@ test("SC5: activities on a contact and a deal, follow-ups on the dashboard, stag
   const dashboard = await getJson<{ follow_ups: { overdue: { description: string }[] } }>(request, `/dashboard?today=${today}`);
   expect(dashboard.follow_ups.overdue.map((a) => a.description)).not.toContain("Chase the signed order");
 });
+
+test("SC5: an activity logged right after a stage change shows above it", async ({ page, request }) => {
+  const deal = (await getJson<Deal[]>(request, "/deals")).find((d) => d.stage === "new")!;
+  await page.goto(`/deals/${deal.id}`);
+  const entries = page.getByRole("region", { name: "Timeline" }).getByTestId("timeline-entry");
+  await page.getByRole("radiogroup", { name: "Stage" }).getByRole("radio", { name: "Qualified" }).click();
+  await expect(entries.first()).toContainText("Moved from New to Qualified");
+  await logActivity(page, "Call", "Agreed the next step");
+  await expect(entries.filter({ hasText: "Agreed the next step" })).toBeVisible();
+  await expect(entries.first()).toContainText("Agreed the next step");
+});

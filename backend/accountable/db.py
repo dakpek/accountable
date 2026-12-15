@@ -22,7 +22,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import Engine
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "accountable.db"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB_PATH = REPO_ROOT / "backend" / "data" / "accountable.db"
 
 metadata = MetaData()
 
@@ -101,9 +102,12 @@ activities = Table(
 
 
 def db_path() -> Path:
-    """The database file: ACCOUNTABLE_DB if set, otherwise backend/data/accountable.db."""
+    """The database file: ACCOUNTABLE_DB if set, otherwise backend/data/accountable.db.
+
+    A relative path starts at the repo root, so every command uses the same file.
+    """
     configured = os.environ.get("ACCOUNTABLE_DB")
-    return Path(configured).resolve() if configured else DEFAULT_DB_PATH
+    return (REPO_ROOT / configured).resolve() if configured else DEFAULT_DB_PATH
 
 
 _engines: dict[Path, Engine] = {}

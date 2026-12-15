@@ -81,6 +81,10 @@ class ContactIn(Input):
         return v
 
 
+# Far above any real deal, and small enough for the database and the browser to add up exactly.
+MAX_VALUE = 1_000_000_000_000
+
+
 class DealIn(Input):
     name: str
     organization_id: Optional[int] = None
@@ -90,6 +94,7 @@ class DealIn(Input):
     probability: Optional[int] = None
     probability_edited: Optional[bool] = None
     close_date: Optional[date] = None
+    close_date_edited: Optional[bool] = None
     lost_reason: Optional[str] = ""
 
     @field_validator("name", mode="before")
@@ -113,6 +118,8 @@ class DealIn(Input):
             raise ValueError("Enter a value")
         if isinstance(v, bool) or not _is_whole(v) or int(float(v)) < 0:
             raise ValueError("Enter a value in whole dollars, 0 or more")
+        if int(float(v)) > MAX_VALUE:
+            raise ValueError("Enter a value of $1,000,000,000,000 USD or less")
         return int(float(v))
 
     @field_validator("probability", mode="before")
@@ -141,9 +148,9 @@ class DealIn(Input):
 def _is_whole(v) -> bool:
     try:
         f = float(v)
-    except (TypeError, ValueError):
+        return f == int(f)
+    except (TypeError, ValueError, OverflowError):
         return False
-    return f == int(f)
 
 
 class DealMove(Input):

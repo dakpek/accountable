@@ -96,3 +96,18 @@ test("SC3: a main contact can't be deleted, and the dialog names the deals", asy
   await expect(dialog).toBeHidden();
   await expect(row(page, blocked.name)).toBeVisible();
 });
+
+test("SC3: a deal link from a blocked organization change closes the form", async ({ page, request, consoleErrors }) => {
+  const deal = (await getJson<Deal[]>(request, "/deals")).find((d) => d.contact_id)!;
+  await page.goto(`/contacts/${deal.contact_id}`);
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Edit contact" });
+  await dialog.getByRole("combobox", { name: "Organization" }).click();
+  await page.getByRole("option", { name: "No organization" }).click();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("alert").getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/deals\/\d+$/);
+  await expect(dialog).toBeHidden();
+  // The refused save is the point of this test; the browser logs its 409 by itself.
+  expect(consoleErrors.splice(0)).toEqual([expect.stringContaining("409")]);
+});

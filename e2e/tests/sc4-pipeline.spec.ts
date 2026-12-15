@@ -141,3 +141,20 @@ test("SC4: a card can be moved with the keyboard", async ({ page, request }) => 
     .poll(async () => (await getJson<Deal[]>(request, "/deals")).find((d) => d.name === moving)?.stage)
     .toBe("qualified");
 });
+
+test("SC4: on the deal page, only a change to Lost asks for a reason", async ({ page, request }) => {
+  const deals = await getJson<Deal[]>(request, "/deals");
+  const stages = page.getByRole("radiogroup", { name: "Stage" });
+  const dialog = page.getByRole("dialog", { name: "Why was it lost?" });
+
+  await page.goto(`/deals/${deals.find((d) => d.stage === "new")!.id}`);
+  await stages.getByRole("radio", { name: "Lost" }).click();
+  await dialog.getByLabel("Lost reason").fill("Budget was cut");
+  await dialog.getByRole("button", { name: "Save reason" }).click();
+  await expect(page.getByText("Budget was cut")).toBeVisible();
+
+  // Already Lost: nothing to ask, and the reason stays.
+  await stages.getByRole("radio", { name: "Lost" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText("Budget was cut")).toBeVisible();
+});

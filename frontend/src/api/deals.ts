@@ -13,6 +13,7 @@ export interface DealInput {
   probability: number | null;
   probability_edited?: boolean;
   close_date: string;
+  close_date_edited?: boolean;
   lost_reason: string;
 }
 

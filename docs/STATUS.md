@@ -12,7 +12,7 @@ The MVP described in `docs/plan.md` is built: all ten phases are done and every 
 - Phase 7: Organizations, Contacts and Deals tables (search, sort, status filter), record pages, forms with plain-language errors, delete dialogs (organization counts, blocked contact).
 - Phase 8: pipeline board with drag between and within columns (mouse and keyboard), totals that update before the save, a Lost reason dialog, Late badges.
 - Phase 9: dashboard as in mockup B: written summary, pipeline bar, 12-month chart (revenue line over won and lost bars), funnel, follow-ups, recent activity.
-- Phase 10: Playwright specs `sc1` to `sc7`, which fail on any console error. `npm test` is green: 117 pytest, 54 Vitest, 21 Playwright. A clean copy starts with `npm install` and `npm run dev`.
+- Phase 10: Playwright specs `sc1` to `sc7`, which fail on any console error. A clean copy starts with `npm install` and `npm run dev`.
 
 ## SC8 walk-through, 15 December 2026
 
@@ -31,6 +31,27 @@ The dashboard and pipeline were compared with the mockup at 1440 px. Fixed: New 
 
 Kept on purpose: the pipeline bar (R41), ten recent entries (R43), links slightly darker than Cerulean for legibility, and a sidebar that stays in view instead of running the full page height.
 
+## Review against `docs/REVIEW.md`, 15 December 2026
+
+Status: all fixed the same day. `npm test` is green: 122 pytest, 58 Vitest, 25 Playwright.
+
+Important:
+
+1. Clicking Lost on a deal that is already Lost asked for a reason, then discarded it. Choosing the current stage now does nothing; the reason is changed with Edit.
+2. A new deal created as Won or Lost kept a close date a month ahead, so it was missing from this month's figures. The form now sets today for Won and Lost, unless a date is typed.
+3. The `git push` confirmation rule in `.claude/settings.json` was misspelled (`Bas`), so it never applied. Corrected.
+4. With a relative `ACCOUNTABLE_DB`, `npm run dev` and `npm run seed` used different files. A relative path now starts at the repo root for every command.
+
+Spec conflict: R6 asked for a dark mode toggle, which the intent rules out. R6 now says light mode only.
+
+Nits:
+
+1. Changing the stage in the deal form and changing it back lost a probability set by hand (R16). It is now restored.
+2. Following a deal link from a blocked organization change left the contact form open over the deal. The form now closes.
+3. A very large deal value failed with a server error instead of a plain message. Values are now limited to $1,000,000,000,000 USD.
+4. An activity logged in the same minute as a stage change could show below it in the timeline. Activities now keep their seconds.
+5. The follow-ups "more" link counted today's items but opened a tab without them. It now shows the whole list in place.
+
 ## Known gaps
 
 - White text on Cerulean and Raspberry follows the brand, but at about 4:1 and 3.6:1 it is below the 4.5:1 usually advised for small text.
@@ -40,7 +61,7 @@ Kept on purpose: the pipeline bar (R41), ten recent entries (R43), links slightl
 
 ## Notes
 
-- R6 asks for a dark mode toggle, but the intent lists dark mode as out of scope. Only light mode is built, with colors kept in tokens. Correct R6 in the spec if that is right.
+- Only light mode is built, with colors kept in tokens so that dark mode can be added later.
 - The sample data has 36 deals, not 30: the plan asks for won and lost deals in each of the last 12 months with more won than lost (25 closed), and the pipeline needs open deals at every stage.
 - Creating a deal writes an "Added at New" entry to its timeline, so every deal has a full stage history for the funnel.
 - The end-to-end tests run their own backend (port 8100) and Vite server (port 5180) on `e2e/.data/e2e.db`, so `npm test` works while `npm run dev` is running. Screenshots of each page are saved to `e2e/screenshots/` for review.
@@ -57,4 +78,4 @@ npm run seed -- --empty  # back up, then reset to an empty database
 npm test               # pytest, then Vitest, then Playwright (uses its own database)
 ```
 
-The database is `backend/data/accountable.db` (set `ACCOUNTABLE_DB` to use another file). Backups go to `backend/data/backups/`.
+The database is `backend/data/accountable.db` (set `ACCOUNTABLE_DB` to use another file; a relative path starts at the repo root). Backups go to `backend/data/backups/`.
