@@ -18,6 +18,14 @@ These were open concerns. Each one has been answered, and the rest of the spec f
 10. **"One command" also needs one-time setup.** A fresh copy needs `npm install` before `npm run dev`. `uv` installs the Python side by itself when `npm run dev` runs. `docs/STATUS.md` will give both steps. Node and uv must already be installed. That is acceptable.
 11. **Sample data dates.** The sample data is generated relative to the day it's seeded, so late deals and overdue follow-ups stay late and overdue. After a few weeks of real use without reseeding, the sample data will look out of date. That is accepted.
 
+## Chosen look
+
+Mockup B, "Written summary" (`docs/mockups/b-written-summary.html` and `.png`), was chosen on 15 Dec 2026. The reason given was that it is excellent. Compared with the other two, it opens the dashboard with a plain sentence anyone can read at a glance, shows revenue and deal counts on one chart that shares the months, and its pipeline cards show each deal's probability. The design and dashboard requirements below follow it. The app should match it closely, with these differences:
+
+- The mockup has no pipeline-by-stage visual. The built dashboard adds it as a thin bar under the summary (R41), because the intent asks for a visual of the pipeline.
+- The mockup loads fonts from Google Fonts. The app bundles them (R5).
+- The mockup's figures come from `docs/mockups/data.js`. The app's come from the database.
+
 ## Requirements
 
 ### General
@@ -77,25 +85,21 @@ Table columns and default sort:
 
 - R30. One column per stage, in order: New, Qualified, Proposal, Negotiation, Won, Lost. Each column header shows the stage name, the number of deals, the total value and the expected revenue.
 - R31. Above the board: the total value and the expected revenue of all open deals.
-- R32. A card shows the deal name, organization, value, close date and main contact's initials. Late cards show the late badge. Clicking a card opens the deal page.
+- R32. A card shows the deal name, organization, value, probability (as a figure and a thin bar in the stage color), close date and main contact's initials. Late cards have a pale Raspberry background and the late badge in place of the initials. Clicking a card opens the deal page.
 - R33. A card can be dragged to any position in any column, including a new position in its own column. It stays exactly where it was dropped, after a refresh and after a restart. Moving to another column changes the stage and probability (R16), adds the stage-change entry (R19) and, for Won or Lost, sets the close date (R20). Dropping on Lost asks for an optional reason (decision 8).
 - R34. All the totals update as soon as the card is dropped, before the server replies. If the server fails, the card goes back and a message says the move wasn't saved.
-- R35. Each column has a "+" button that opens the new deal form with the stage set to that column. The new card goes at the top of the column.
+- R35. Each open column ends with an "+ Add deal" button that opens the new deal form with the stage set to that column. The new card goes at the bottom of the column, just above the button.
 - R36. Dragging also works with the keyboard (focus a card, Space to pick up, arrows to move, Space to drop).
 
 ### Dashboard
 
-- R37. **Figures row**, four tiles:
-  - Open pipeline: total value of open deals, and their count.
-  - Expected revenue: the sum of value x probability for open deals.
-  - Won this month: value and count, compared with last month.
-  - Win rate, last 12 months: won / (won + lost), by count.
-- R38. **Revenue won** line chart: revenue from Won deals per month, by close date, for the last 12 months including this one. The area under the line is filled lightly.
-- R39. **Deals won and lost** bar chart: the number of deals won and lost per month over the same 12 months, as grouped bars.
-- R40. **Sales funnel:** for New, Qualified, Proposal, Negotiation and Won, the value that reached that stage (decision 5). Shown as horizontal bars that narrow down the stages, centered, with the value and the share of the first stage's value.
-- R41. **Pipeline by stage:** one horizontal bar split into the four open stages by value, with a legend giving each stage's value and expected revenue. Clicking it opens the Pipeline.
-- R42. **Follow-ups:** follow-ups not yet done, in three groups: Overdue (Raspberry), Today, and Next 14 days. Each shows the description, the linked contact or deal, and the date, with a checkbox to mark it done. A marked follow-up leaves the list at once.
-- R43. **Recent activity:** the 10 newest activities and stage changes, each linking to its contact or deal.
+- R37. **Summary.** The dashboard opens with one or two plain sentences, built from the data: "This month you've won 3 deals worth $96,400 USD. There are 18 open deals worth $1,284,500 USD, with $420,500 USD expected. 2 follow-ups are overdue." The overdue part appears only when there are overdue follow-ups, in Raspberry. The wording handles one and none ("1 deal", "no deals yet"). Under it, a line of small facts: the win rate over the last 12 months (won / (won + lost), by count), the change in revenue won on last month, and the number of late deals.
+- R38. **Last 12 months** chart, full width: revenue from Won deals per month as a line with a light fill, by close date, and below it, on the same months, the number of deals won and lost as grouped bars. The current month has a pale band behind it and its revenue labelled.
+- R39. (Merged into R38.)
+- R40. **Sales funnel:** for New, Qualified, Proposal, Negotiation and Won, the value that reached that stage (decision 5). Shown as left-aligned horizontal bars in the stage colors, with the value and the share of the first stage's value inside each bar, and between bars the share that carried on to the next stage.
+- R41. **Pipeline by stage:** a thin horizontal bar under the summary, split into the four open stages by value, with each stage's name and value beside its part and the expected revenue in its tooltip. Clicking it opens the Pipeline.
+- R42. **Follow-ups:** follow-ups not yet done, with three tabs giving their counts: Overdue (Raspberry), Today, and Next 14 days. The panel lists the overdue ones first, then "Coming up". Each shows the description, the linked contact or deal, and the date, with a checkbox to mark it done. A marked follow-up leaves the list at once.
+- R43. **Recent activity:** the 10 newest activities and stage changes, as a vertical timeline with a dot in each type's color. Each says its type, links to its contact or deal, and says when ("Call on Priya Raman, 4 hours ago").
 - R44. Every figure on the dashboard comes from the database when the page loads. It reflects any change made elsewhere, such as a deal marked Won or a new follow-up, without restarting.
 
 ### Sample data
@@ -110,15 +114,15 @@ Table columns and default sort:
 
 ### Layout
 
-- A left sidebar, 240 px wide, in Midnight `#073B4C`. At the top is the wordmark "Accountable" in Instrument Sans, in Sea Mist, with the tagline "Sales, in order." in Instrument Serif italic below it. The nav items are in Sea Mist with an icon each. The current item has a Sea Green pill behind it, with Midnight text.
-- The main area has the page background `#F0F4F5` and 32 px padding. Each page starts with a title (28 px, semibold, Midnight) and its main button on the right.
-- Content sits in white panels with a 16 px radius and no outline, separated by a very soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.05)`). There are no one-edge borders and no rules across the top of the page.
-- Spacing is on a 4 px grid, with 24 px between panels.
+- A white sidebar, 216 px wide, floating on the page background with 16 px around it, an 18 px radius and a soft shadow. At the top is a Midnight square mark with a Sea Green tick, then the wordmark "Accountable" in Instrument Sans and the tagline "Sales, in order." in Instrument Serif italic. Each nav item has an icon and, on the right, its count in JetBrains Mono (open deals for Pipeline, all records for the tables). Dashboard instead shows the number of overdue follow-ups in a Raspberry pill, when there are any. The current item has a pale Sea Green background (`#E0F8F1`), Midnight text and a Sea Green icon.
+- The main area has the page background `#F0F4F5`. The dashboard starts with the date on the left and "New deal" and "Log activity" on the right, then the summary sentence at 32 px. Other pages start with a title (30 px, semibold, Midnight) and a short line under it, with their main button and figures on the right.
+- Content sits in white panels with an 18 px radius and no outline, separated by a very soft shadow (`0 1px 2px rgba(7,59,76,.06), 0 4px 16px rgba(7,59,76,.05)`). There are no one-edge borders and no rules across the top of the page.
+- Spacing is on a 4 px grid, with 20 px between panels.
 
 ### Type
 
 - Instrument Sans for headings and body: 14 px body, 13 px table cells, 12 px labels in sentence case with a little letter-spacing.
-- JetBrains Mono for numbers in tables, money, percentages, dates in tables and figure tiles, with tabular figures so columns line up.
+- JetBrains Mono for numbers in tables, money, percentages, dates in tables and the numbers in the dashboard summary, with tabular figures so columns line up.
 - Instrument Serif only for the tagline and the empty-state lines.
 - The fonts are installed through `@fontsource` packages, so they work offline.
 
@@ -126,7 +130,8 @@ Table columns and default sort:
 
 | Use | Color |
 |---|---|
-| Primary button, current nav item, focus ring | Sea Green `#06D6A0`, Midnight text |
+| Primary button, focus ring, drop line | Sea Green `#06D6A0`, Midnight text |
+| Current nav item | Pale Sea Green `#E0F8F1`, Midnight text |
 | Ink | Midnight `#073B4C`; secondary text at 65% opacity |
 | Links and info | Cerulean `#118AB2` |
 | Late, overdue, delete, errors | Raspberry `#EF476F`, white text |
@@ -155,15 +160,17 @@ Badges are a pale tint of the color (about 15%) with text in a darker shade of t
 ### Dashboard arrangement
 
 ```
-| Open pipeline | Expected revenue | Won this month | Win rate |
-| Revenue won (line), 2/3 width          | Follow-ups, 1/3      |
-| Deals won and lost (bars), 2/3 width   |   (tall)             |
-| Sales funnel, 1/2  | Pipeline by stage + Recent activity, 1/2 |
+| Date                                   New deal | Log activity |
+| Summary sentence (max ~980 px wide)                          |
+| Small facts: win rate, change on last month, late deals      |
+| Pipeline by stage (thin bar)                                 |
+| Last 12 months: revenue line over won and lost bars (full)   |
+| Sales funnel, 1.15fr | Follow-ups, 1fr | Recent activity, 1fr |
 ```
 
 ### Pipeline arrangement
 
-Six columns side by side. The page scrolls sideways under 1440 px. Each column has a pale tint of its stage color as its background and a header with a stage-colored dot. Cards are white, 12 px radius, with a soft shadow that grows while a card is being dragged. A placeholder shows where the card will land.
+Six white columns side by side, 16 px radius, with a soft shadow. The page scrolls sideways under 1440 px. Each column starts with a solid header block in its stage color (white text on Cerulean, Midnight and Raspberry; Midnight text on Marigold, Coral and Sea Green) giving the name, the count, the total value and the expected revenue ("Closed" for Won and Lost). Cards sit on a very pale grey (`#F6F9F9`), 11 px radius, with no shadow. A card being dragged turns white, tilts slightly and gains a deep shadow. A short Sea Green line shows where it will land. Open totals sit in two small white chips at the top right, beside "New deal".
 
 ### Forms and dialogs
 
