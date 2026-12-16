@@ -8,6 +8,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands, and it's
 
 - `docs/changes/<branch name>/`: one folder per change, with its `intent.md` (what the change is for) and `plan.md` (how to build it). Read only the current change's folder, the one named after the current git branch. The others are history: don't read them
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: the coding standards. Read it before writing or changing code, and follow it
 - The brand skill (`.claude/skills/brand`): the look, for UI work
 - `docs/STATUS.md`: what's done so far
 
