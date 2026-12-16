@@ -17,6 +17,7 @@ The MVP described in `docs/changes/mvp/plan.md` is built: all ten phases are don
 - `npm run check` and `npm run check:quick`: formatting, lint, complexity, types, secrets and tests with at least 80% unit test coverage, plus `npm run format`. Everything they found is fixed: the long functions are split up, and the frontend's unit tests went from about 35% coverage to over 90%. No behavior changed.
 - Hooks: a lefthook pre-commit hook (format, lint, types, gitleaks), and two Claude Code hooks in `.claude/hooks/` that run `npm run check:quick` at the end of a turn and block edits to `.env`.
 - CI: `.github/workflows/ci.yml` scans for secrets, then runs `npm run check`, on every push to any branch.
+- `docs/IMPROVE.md`: how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
 
 ## SC8 walk-through, 15 December 2026
 

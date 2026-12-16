@@ -14,6 +14,8 @@ Read `docs/spec.md` first. It describes the whole product as it stands, and it's
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Checks
 
 Run `npm run check` from the root before calling a piece of work finished. It checks formatting, lint, complexity, types and secrets, then runs every unit and end-to-end test with at least 80% unit test coverage. It carries on if one check fails, and exits with an error if any failed. Fix every failure without weakening a rule: if a rule doesn't suit the project, ask first.
