@@ -24,7 +24,12 @@ export function Column({ stage, deals, saved, today, onAdd }: ColumnProps) {
   const open = isOpen(stage);
 
   return (
-    <section ref={setNodeRef} className={`${s.column} ${isOver ? s.columnOver : ""}`} aria-label={`${style.label} column`} data-stage={stage}>
+    <section
+      ref={setNodeRef}
+      className={`${s.column} ${isOver ? s.columnOver : ""}`}
+      aria-label={`${style.label} column`}
+      data-stage={stage}
+    >
       <header className={s.head} style={{ background: style.color, color: style.onColor }}>
         <div className={s.headName}>
           <span>{style.label}</span>
@@ -37,7 +42,11 @@ export function Column({ stage, deals, saved, today, onAdd }: ColumnProps) {
           {open ? `Expected ${money(totals.expected)}` : "Closed"}
         </div>
       </header>
-      <SortableContext id={stage} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        id={stage}
+        items={deals.map((d) => d.id)}
+        strategy={verticalListSortingStrategy}
+      >
         <div className={s.cards}>
           {deals.map((d) => (
             <SortableCard key={d.id} deal={d} today={today} />

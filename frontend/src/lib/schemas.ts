@@ -18,7 +18,10 @@ export type OrganizationValues = z.input<typeof organizationSchema>;
 
 export const contactSchema = z.object({
   name,
-  email: text.refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter an email address like name@example.com"),
+  email: text.refine(
+    (v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    "Enter an email address like name@example.com",
+  ),
   phone: text,
   job_title: text,
   organization_id: z.number().nullable(),
@@ -35,15 +38,23 @@ export const dealSchema = z
     organization_id: z.number().nullable(),
     contact_id: z.number().nullable(),
     stage: z.enum(["new", "qualified", "proposal", "negotiation", "won", "lost"], "Choose a stage"),
-    value: text.refine((v) => /^\d+$/.test(v.replace(/,/g, "")), "Enter a value in whole dollars, 0 or more").refine(
-      (v) => !(parseWhole(v) > MAX_VALUE),
-      "Enter a value of $1,000,000,000,000 USD or less",
+    value: text
+      .refine((v) => /^\d+$/.test(v.replace(/,/g, "")), "Enter a value in whole dollars, 0 or more")
+      .refine(
+        (v) => !(parseWhole(v) > MAX_VALUE),
+        "Enter a value of $1,000,000,000,000 USD or less",
+      ),
+    probability: text.refine(
+      (v) => /^\d+$/.test(v) && Number(v) <= 100,
+      "Enter a probability from 0 to 100",
     ),
-    probability: text.refine((v) => /^\d+$/.test(v) && Number(v) <= 100, "Enter a probability from 0 to 100"),
     close_date: z.string().min(1, "Choose a close date"),
     lost_reason: text,
   })
-  .refine((v) => v.organization_id !== null, { path: ["organization_id"], message: "Choose an organization" });
+  .refine((v) => v.organization_id !== null, {
+    path: ["organization_id"],
+    message: "Choose an organization",
+  });
 export type DealValues = z.input<typeof dealSchema>;
 
 export const activitySchema = z

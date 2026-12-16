@@ -7,7 +7,13 @@ import { Field, Textarea } from "../ui/Field";
  * Asks why a deal was lost (decision 8). The reason is optional: Skip leaves it
  * empty, and closing the dialog doesn't stop the move.
  */
-export function LostReasonDialog({ dealName, onDone }: { dealName: string; onDone: (reason: string | null) => void }) {
+export function LostReasonDialog({
+  dealName,
+  onDone,
+}: {
+  dealName: string;
+  onDone: (reason: string | null) => void;
+}) {
   const [reason, setReason] = useState("");
   return (
     <Dialog
@@ -31,7 +37,13 @@ export function LostReasonDialog({ dealName, onDone }: { dealName: string; onDon
         }}
       >
         <Field label="Lost reason" htmlFor="lost-reason">
-          <Textarea id="lost-reason" rows={3} autoFocus value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Chose a cheaper vendor" />
+          <Textarea
+            id="lost-reason"
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Chose a cheaper vendor"
+          />
         </Field>
       </form>
     </Dialog>

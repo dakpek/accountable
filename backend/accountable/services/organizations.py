@@ -3,7 +3,7 @@
 from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
 from accountable import clock
-from accountable.db import activities, contacts, deals, organizations
+from accountable.db import activities, contacts, deals, inserted_id, organizations
 from accountable.schemas import OrganizationIn
 from accountable.services.queries import (
     contact_select,
@@ -23,7 +23,9 @@ def get_organization(conn: Connection, organization_id: int) -> dict:
     org = get_organization_row(conn, organization_id)
     org["contacts"] = rows(
         conn,
-        contact_select().where(contacts.c.organization_id == organization_id).order_by(func.lower(contacts.c.name)),
+        contact_select()
+        .where(contacts.c.organization_id == organization_id)
+        .order_by(func.lower(contacts.c.name)),
     )
     org["deals"] = rows(
         conn,
@@ -36,9 +38,11 @@ def get_organization(conn: Connection, organization_id: int) -> dict:
 
 def create_organization(conn: Connection, data: OrganizationIn) -> dict:
     now = clock.now()
-    new_id = conn.execute(
-        insert(organizations).values(**data.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    new_id = inserted_id(
+        conn.execute(
+            insert(organizations).values(**data.model_dump(), created_at=now, updated_at=now)
+        )
+    )
     return get_organization_row(conn, new_id)
 
 
@@ -53,8 +57,12 @@ def update_organization(conn: Connection, organization_id: int, data: Organizati
 
 
 def _linked(conn: Connection, organization_id: int) -> tuple[list[int], list[int], list[int]]:
-    contact_ids = list(conn.scalars(select(contacts.c.id).where(contacts.c.organization_id == organization_id)))
-    deal_ids = list(conn.scalars(select(deals.c.id).where(deals.c.organization_id == organization_id)))
+    contact_ids = list(
+        conn.scalars(select(contacts.c.id).where(contacts.c.organization_id == organization_id))
+    )
+    deal_ids = list(
+        conn.scalars(select(deals.c.id).where(deals.c.organization_id == organization_id))
+    )
     activity_ids = list(
         conn.scalars(
             select(activities.c.id).where(

@@ -1,7 +1,15 @@
 import type { ReactNode } from "react";
 import s from "./ui.module.css";
 
-export function EmptyState({ line, action, small }: { line: string; action?: ReactNode; small?: boolean }) {
+export function EmptyState({
+  line,
+  action,
+  small,
+}: {
+  line: string;
+  action?: ReactNode;
+  small?: boolean;
+}) {
   return (
     <div className={`${s.empty} ${small ? s.emptySmall : ""}`}>
       <p className={s.emptyLine}>{line}</p>

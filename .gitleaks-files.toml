@@ -1,0 +1,8 @@
+# For the scan of the files on disk. The scan of the git history uses gitleaks' own rules
+# alone, so a .env that gets committed still fails.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env at the repo root"
+paths = ['''^(\./)?\.env$''']

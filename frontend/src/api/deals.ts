@@ -29,7 +29,11 @@ export function useDeals() {
 }
 
 export function useDeal(id: number) {
-  return useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`), enabled: isRecordId(id) });
+  return useQuery({
+    queryKey: keys.deal(id),
+    queryFn: () => api.get<DealDetail>(`/deals/${id}`),
+    enabled: isRecordId(id),
+  });
 }
 
 export function useSaveDeal() {
@@ -57,7 +61,9 @@ export function useDeleteDeal() {
  * replies, so every total updates as soon as the card is dropped (R34). If the
  * server refuses, the list goes back as it was and `onError` says so.
  */
-export function useMoveDeal(options: { onError?: (error: unknown, input: MoveInput) => void } = {}) {
+export function useMoveDeal(
+  options: { onError?: (error: unknown, input: MoveInput) => void } = {},
+) {
   const client = useQueryClient();
   const mutation = useMutation({
     mutationFn: ({ id, stage, index, lost_reason }: MoveInput & { previous?: Deal[] }) =>
@@ -73,7 +79,10 @@ export function useMoveDeal(options: { onError?: (error: unknown, input: MoveInp
     void client.cancelQueries({ queryKey: keys.deals });
     const previous = client.getQueryData<Deal[]>(keys.deals);
     if (previous) {
-      client.setQueryData<Deal[]>(keys.deals, applyMove(previous, input.id, input.stage, input.index, input.lost_reason));
+      client.setQueryData<Deal[]>(
+        keys.deals,
+        applyMove(previous, input.id, input.stage, input.index, input.lost_reason),
+      );
     }
     mutation.mutate({ ...input, previous }, { onSuccess: () => callbacks?.onSuccess?.() });
   }

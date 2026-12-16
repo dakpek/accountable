@@ -28,17 +28,47 @@ export interface Swatch {
 
 export const STAGE_STYLE: Record<Stage, Swatch> = {
   new: { label: "New", color: "#118AB2", onColor: "#FFFFFF", ink: "#0E7194", pale: "#DBEDF3" },
-  qualified: { label: "Qualified", color: "#FFC145", onColor: "#073B4C", ink: "#8A5A00", pale: "#FFF6E3" },
-  proposal: { label: "Proposal", color: "#F78C6B", onColor: "#073B4C", ink: "#B4482A", pale: "#FEEEE9" },
-  negotiation: { label: "Negotiation", color: "#073B4C", onColor: "#FFFFFF", ink: "#073B4C", pale: "#DAE2E4" },
+  qualified: {
+    label: "Qualified",
+    color: "#FFC145",
+    onColor: "#073B4C",
+    ink: "#8A5A00",
+    pale: "#FFF6E3",
+  },
+  proposal: {
+    label: "Proposal",
+    color: "#F78C6B",
+    onColor: "#073B4C",
+    ink: "#B4482A",
+    pale: "#FEEEE9",
+  },
+  negotiation: {
+    label: "Negotiation",
+    color: "#073B4C",
+    onColor: "#FFFFFF",
+    ink: "#073B4C",
+    pale: "#DAE2E4",
+  },
   won: { label: "Won", color: "#06D6A0", onColor: "#073B4C", ink: "#057A5B", pale: "#E0F8F1" },
   lost: { label: "Lost", color: "#EF476F", onColor: "#FFFFFF", ink: "#C42850", pale: "#FDE3EA" },
 };
 
 export const STATUS_STYLE: Record<Status, Swatch> = {
   lead: { label: "Lead", color: "#FFC145", onColor: "#073B4C", ink: "#8A5A00", pale: "#FFF6E3" },
-  qualified: { label: "Qualified", color: "#118AB2", onColor: "#FFFFFF", ink: "#0E7194", pale: "#DBEDF3" },
-  customer: { label: "Customer", color: "#06D6A0", onColor: "#073B4C", ink: "#057A5B", pale: "#E0F8F1" },
+  qualified: {
+    label: "Qualified",
+    color: "#118AB2",
+    onColor: "#FFFFFF",
+    ink: "#0E7194",
+    pale: "#DBEDF3",
+  },
+  customer: {
+    label: "Customer",
+    color: "#06D6A0",
+    onColor: "#073B4C",
+    ink: "#057A5B",
+    pale: "#E0F8F1",
+  },
 };
 
 export const STATUSES: Status[] = ["lead", "qualified", "customer"];
@@ -47,7 +77,13 @@ export const TYPE_STYLE: Record<AnyActivityType, Swatch> = {
   note: { label: "Note", color: "#073B4C", onColor: "#FFFFFF", ink: "#073B4C", pale: "#DAE2E4" },
   call: { label: "Call", color: "#F78C6B", onColor: "#073B4C", ink: "#B4482A", pale: "#FEEEE9" },
   email: { label: "Email", color: "#118AB2", onColor: "#FFFFFF", ink: "#0E7194", pale: "#DBEDF3" },
-  stage_change: { label: "Stage change", color: "#06D6A0", onColor: "#073B4C", ink: "#057A5B", pale: "#E0F8F1" },
+  stage_change: {
+    label: "Stage change",
+    color: "#06D6A0",
+    onColor: "#073B4C",
+    ink: "#057A5B",
+    pale: "#E0F8F1",
+  },
 };
 
 export const ACTIVITY_TYPES: ActivityType[] = ["note", "call", "email"];

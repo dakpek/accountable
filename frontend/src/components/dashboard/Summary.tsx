@@ -3,7 +3,20 @@ import { moneyBare, percent, signedPercent } from "../../lib/format";
 import type { Dashboard } from "../../lib/types";
 import s from "./dashboard.module.css";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 function N({ children }: { children: ReactNode }) {
   return <span className={s.n}>{children}</span>;
@@ -21,15 +34,16 @@ function Usd({ value }: { value: number }) {
 /** The opening sentences (R37), built from the figures, with one and none handled. */
 export function Summary({ data }: { data: Dashboard }) {
   const { summary, facts, months } = data;
-  const lastMonth = MONTHS[Number(months[months.length - 2]?.month.slice(5, 7)) - 1] ?? facts.last_month_label;
+  const lastMonth =
+    MONTHS[Number(months[months.length - 2]?.month.slice(5, 7)) - 1] ?? facts.last_month_label;
 
   const won =
     summary.won_count === 0 ? (
       <>This month you've won no deals yet.</>
     ) : (
       <>
-        This month you've won <N>{summary.won_count}</N> {summary.won_count === 1 ? "deal" : "deals"} worth{" "}
-        <Usd value={summary.won_value} />.
+        This month you've won <N>{summary.won_count}</N>{" "}
+        {summary.won_count === 1 ? "deal" : "deals"} worth <Usd value={summary.won_value} />.
       </>
     );
 
@@ -39,15 +53,16 @@ export function Summary({ data }: { data: Dashboard }) {
     ) : (
       <>
         {summary.open_count === 1 ? "There is " : "There are "}
-        <N>{summary.open_count}</N> open {summary.open_count === 1 ? "deal" : "deals"} worth <Usd value={summary.open_value} />, with{" "}
-        <Usd value={summary.expected_revenue} /> expected.
+        <N>{summary.open_count}</N> open {summary.open_count === 1 ? "deal" : "deals"} worth{" "}
+        <Usd value={summary.open_value} />, with <Usd value={summary.expected_revenue} /> expected.
       </>
     );
 
   const overdue =
     summary.overdue_follow_ups > 0 ? (
       <span className={s.warn} data-testid="overdue-sentence">
-        <N>{summary.overdue_follow_ups}</N> {summary.overdue_follow_ups === 1 ? "follow-up is" : "follow-ups are"} overdue.
+        <N>{summary.overdue_follow_ups}</N>{" "}
+        {summary.overdue_follow_ups === 1 ? "follow-up is" : "follow-ups are"} overdue.
       </span>
     ) : null;
 

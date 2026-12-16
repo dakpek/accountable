@@ -17,7 +17,11 @@ export function useContacts() {
 }
 
 export function useContact(id: number) {
-  return useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactDetail>(`/contacts/${id}`), enabled: isRecordId(id) });
+  return useQuery({
+    queryKey: keys.contact(id),
+    queryFn: () => api.get<ContactDetail>(`/contacts/${id}`),
+    enabled: isRecordId(id),
+  });
 }
 
 export function fetchContactImpact(id: number) {

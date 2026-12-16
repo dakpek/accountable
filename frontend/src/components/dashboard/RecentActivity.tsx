@@ -19,7 +19,12 @@ export function RecentActivity({ items }: { items: Activity[] }) {
             const style = TYPE_STYLE[a.type];
             const onContact = a.type !== "stage_change" && a.contact_id;
             return (
-              <li key={a.id} className={s.ev} style={{ ["--dot" as string]: style.color }} data-testid="recent-entry">
+              <li
+                key={a.id}
+                className={s.ev}
+                style={{ ["--dot" as string]: style.color }}
+                data-testid="recent-entry"
+              >
                 <div className={s.evText}>{a.description}</div>
                 <div className={s.evMeta}>
                   {style.label} on{" "}

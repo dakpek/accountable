@@ -15,11 +15,37 @@
     "dev:web": "npm run dev -w frontend",
     "seed": "uv run --directory backend python -m accountable.seed",
     "test": "concurrently --max-processes 1 --names api,web,e2e --prefix-colors cyan,green,magenta \"npm:test:api\" \"npm:test:web\" \"npm:test:e2e\"",
-    "test:api": "uv run pytest -q",
-    "test:web": "npm run test -w frontend -- --allowOnly=false",
-    "test:e2e": "npm run test -w e2e -- --forbid-only"
+    "test:api": "uv run pytest -q --cov",
+    "test:web": "npm run test -w frontend -- --allowOnly=false --coverage",
+    "test:e2e": "npm run test -w e2e -- --forbid-only",
+    "check": "concurrently --max-processes 1 --names quick,e2e --prefix-colors cyan,magenta \"npm:check:quick\" \"npm:test:e2e\"",
+    "check:quick": "concurrently --max-processes 1 --names format:web,format:api,lint:web,lint:api,types:web,types:api,secrets:files,secrets:git,test:api,test:web --prefix-colors auto \"npm:check:format:web\" \"npm:check:format:api\" \"npm:check:lint:web\" \"npm:check:lint:api\" \"npm:check:types:web\" \"npm:check:types:api\" \"npm:check:secrets:files\" \"npm:check:secrets:git\" \"npm:test:api\" \"npm:test:web\"",
+    "check:format:web": "prettier --check frontend",
+    "check:format:api": "uv run ruff format --check backend",
+    "check:lint:web": "eslint --max-warnings 0 frontend",
+    "check:lint:api": "uv run ruff check backend",
+    "check:types:web": "npm run typecheck -w frontend",
+    "check:types:api": "uv run ty check backend",
+    "check:secrets:files": "gitleaks dir . --config .gitleaks-files.toml --no-banner --redact",
+    "check:secrets:git": "gitleaks git . --no-banner --redact",
+    "format": "concurrently --max-processes 1 --names web,api --prefix-colors cyan,green \"npm:format:web\" \"npm:format:api\"",
+    "format:web": "prettier --write frontend",
+    "format:api": "uv run ruff format backend"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

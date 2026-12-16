@@ -1,21 +1,50 @@
-import { DEFAULT_PROBABILITY, OPEN_STAGES, STAGE_STYLE, STAGES, STATUS_STYLE, TYPE_STYLE, isOpen } from "./stages";
+import {
+  DEFAULT_PROBABILITY,
+  OPEN_STAGES,
+  STAGE_STYLE,
+  STAGES,
+  STATUS_STYLE,
+  TYPE_STYLE,
+  isOpen,
+  stageLabel,
+} from "./stages";
 
 it("orders the stages as the spec does", () => {
   expect(STAGES).toEqual(["new", "qualified", "proposal", "negotiation", "won", "lost"]);
   expect(OPEN_STAGES).toEqual(["new", "qualified", "proposal", "negotiation"]);
   expect(isOpen("won")).toBe(false);
   expect(isOpen("negotiation")).toBe(true);
+  expect(stageLabel("negotiation")).toBe("Negotiation");
 });
 
 it("uses the default probabilities from R16", () => {
-  expect(DEFAULT_PROBABILITY).toEqual({ new: 10, qualified: 20, proposal: 40, negotiation: 60, won: 100, lost: 0 });
+  expect(DEFAULT_PROBABILITY).toEqual({
+    new: 10,
+    qualified: 20,
+    proposal: 40,
+    negotiation: 60,
+    won: 100,
+    lost: 0,
+  });
 });
 
 it("uses the stage colors from decision 9", () => {
   expect(STAGES.map((s) => STAGE_STYLE[s].color)).toEqual([
-    "#118AB2", "#FFC145", "#F78C6B", "#073B4C", "#06D6A0", "#EF476F",
+    "#118AB2",
+    "#FFC145",
+    "#F78C6B",
+    "#073B4C",
+    "#06D6A0",
+    "#EF476F",
   ]);
-  expect(STAGES.map((s) => STAGE_STYLE[s].label)).toEqual(["New", "Qualified", "Proposal", "Negotiation", "Won", "Lost"]);
+  expect(STAGES.map((s) => STAGE_STYLE[s].label)).toEqual([
+    "New",
+    "Qualified",
+    "Proposal",
+    "Negotiation",
+    "Won",
+    "Lost",
+  ]);
 });
 
 it("uses the status and type colors from the spec", () => {

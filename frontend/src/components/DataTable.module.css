@@ -33,7 +33,9 @@
 }
 .search input:focus {
   outline: none;
-  box-shadow: inset 0 0 0 1.5px var(--sea), var(--focus);
+  box-shadow:
+    inset 0 0 0 1.5px var(--sea),
+    var(--focus);
 }
 .panel {
   background: var(--panel);

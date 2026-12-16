@@ -13,6 +13,65 @@ import s from "./dashboard.module.css";
 
 type Tab = "overdue" | "today" | "upcoming";
 
+interface RowProps {
+  activity: Activity;
+  onDone: (a: Activity) => void;
+  late?: boolean;
+  isToday?: boolean;
+}
+
+function FollowUpRow({ activity: a, onDone, late = false, isToday = false }: RowProps) {
+  return (
+    <li className={`${s.task} ${late ? s.late : ""}`} data-testid="follow-up">
+      <DoneCheckbox
+        checked={false}
+        onChange={() => onDone(a)}
+        label={`Mark done: ${a.description}`}
+      />
+      <div>
+        <div className={s.taskText}>{a.description}</div>
+        <div className={s.taskLink}>
+          {a.contact_id && <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>}
+          {a.contact_id && a.deal_id && <span style={{ color: "var(--ink-soft)" }}> · </span>}
+          {a.deal_id && <Link to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>}
+        </div>
+      </div>
+      <span className={s.taskDate}>{isToday ? "Today" : formatShortDate(a.follow_up_date!)}</span>
+    </li>
+  );
+}
+
+interface TabsProps {
+  tab: Tab | "";
+  onChange: (tab: Tab | "") => void;
+  counts: Record<Tab, number>;
+}
+
+function FollowUpTabs({ tab, onChange, counts }: TabsProps) {
+  return (
+    <ToggleGroup.Root
+      type="single"
+      value={tab}
+      onValueChange={(v) => onChange(v as Tab | "")}
+      className={s.tabs}
+      aria-label="Show follow-ups"
+    >
+      <ToggleGroup.Item
+        value="overdue"
+        className={`${s.tab} ${counts.overdue ? s.tabOverdue : ""}`}
+      >
+        Overdue {counts.overdue}
+      </ToggleGroup.Item>
+      <ToggleGroup.Item value="today" className={s.tab}>
+        Today {counts.today}
+      </ToggleGroup.Item>
+      <ToggleGroup.Item value="upcoming" className={s.tab}>
+        Next 14 days {counts.upcoming}
+      </ToggleGroup.Item>
+    </ToggleGroup.Root>
+  );
+}
+
 /** Follow-ups not yet done (R42): overdue first, then coming up. A tab narrows the list. */
 export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] }) {
   const [tab, setTab] = useState<Tab | "">("");
@@ -42,49 +101,41 @@ export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] })
     }
   }
 
-  function row(a: Activity, late = false, isToday = false) {
-    return (
-      <li key={a.id} className={`${s.task} ${late ? s.late : ""}`} data-testid="follow-up">
-        <DoneCheckbox checked={false} onChange={() => done(a)} label={`Mark done: ${a.description}`} />
-        <div>
-          <div className={s.taskText}>{a.description}</div>
-          <div className={s.taskLink}>
-            {a.contact_id && <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>}
-            {a.contact_id && a.deal_id && <span style={{ color: "var(--ink-soft)" }}> · </span>}
-            {a.deal_id && <Link to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>}
-          </div>
-        </div>
-        <span className={s.taskDate}>{isToday ? "Today" : formatShortDate(a.follow_up_date!)}</span>
-      </li>
-    );
-  }
-
-  const allComingUp = [...(tab === "" || tab === "today" ? today.map((a) => row(a, false, true)) : []), ...(tab === "" || tab === "upcoming" ? upcoming.map((a) => row(a)) : [])];
+  const shows = (t: Tab) => tab === "" || tab === t;
+  const allComingUp = [
+    ...(shows("today")
+      ? today.map((a) => <FollowUpRow key={a.id} activity={a} onDone={done} isToday />)
+      : []),
+    ...(shows("upcoming")
+      ? upcoming.map((a) => <FollowUpRow key={a.id} activity={a} onDone={done} />)
+      : []),
+  ];
   // The default view keeps the panel short until the rest is asked for.
   const limit = tab === "" && !showAll ? 4 : Infinity;
   const comingUp = allComingUp.slice(0, limit);
   const more = allComingUp.length - comingUp.length;
-  const overdueRows = tab === "" || tab === "overdue" ? overdue.map((a) => row(a, true)) : [];
+  const overdueRows = shows("overdue")
+    ? overdue.map((a) => <FollowUpRow key={a.id} activity={a} onDone={done} late />)
+    : [];
   const nothing = overdueRows.length === 0 && comingUp.length === 0;
 
   return (
     <Panel title="Follow-ups" aria-label="Follow-ups">
-      <ToggleGroup.Root type="single" value={tab} onValueChange={(v) => setTab(v as Tab | "")} className={s.tabs} aria-label="Show follow-ups">
-        <ToggleGroup.Item value="overdue" className={`${s.tab} ${overdue.length ? s.tabOverdue : ""}`}>
-          Overdue {overdue.length}
-        </ToggleGroup.Item>
-        <ToggleGroup.Item value="today" className={s.tab}>
-          Today {today.length}
-        </ToggleGroup.Item>
-        <ToggleGroup.Item value="upcoming" className={s.tab}>
-          Next 14 days {upcoming.length}
-        </ToggleGroup.Item>
-      </ToggleGroup.Root>
+      <FollowUpTabs
+        tab={tab}
+        onChange={setTab}
+        counts={{ overdue: overdue.length, today: today.length, upcoming: upcoming.length }}
+      />
       {nothing ? (
-        <EmptyState small line={tab === "overdue" ? "Nothing is overdue." : "Nothing to follow up on."} />
+        <EmptyState
+          small
+          line={tab === "overdue" ? "Nothing is overdue." : "Nothing to follow up on."}
+        />
       ) : (
         <>
-          {overdueRows.length > 0 && <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{overdueRows}</ul>}
+          {overdueRows.length > 0 && (
+            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>{overdueRows}</ul>
+          )}
           {comingUp.length > 0 && (
             <>
               {overdueRows.length > 0 && <div className={s.group}>Coming up</div>}

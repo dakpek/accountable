@@ -73,7 +73,13 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 }
 
 export function Textarea({ invalid, className, ...rest }: TextareaProps) {
-  return <textarea className={`${s.input} ${className ?? ""}`} aria-invalid={invalid || undefined} {...rest} />;
+  return (
+    <textarea
+      className={`${s.input} ${className ?? ""}`}
+      aria-invalid={invalid || undefined}
+      {...rest}
+    />
+  );
 }
 
 export function Warning({ children }: { children: ReactNode }) {

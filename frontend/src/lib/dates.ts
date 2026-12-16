@@ -20,7 +20,10 @@ export function parseLocalDate(iso: string): Date {
 export function parseLocalDateTime(iso: string): Date {
   const [datePart, timePart = "00:00:00"] = iso.split("T");
   const [y, m, d] = datePart.split("-").map(Number);
-  const [hh = 0, mm = 0, ss = 0] = timePart.replace(/Z|[+-]\d\d:\d\d$/, "").split(":").map(Number);
+  const [hh = 0, mm = 0, ss = 0] = timePart
+    .replace(/Z|[+-]\d\d:\d\d$/, "")
+    .split(":")
+    .map(Number);
   return new Date(y, m - 1, d, hh, mm, Math.floor(ss));
 }
 
@@ -35,7 +38,10 @@ export function toLocalSeconds(d: Date): string {
 }
 
 /** A deal still open after its close date. A deal due today isn't late yet. */
-export function isLate(deal: Pick<Deal, "stage" | "close_date">, today: string = todayIso()): boolean {
+export function isLate(
+  deal: Pick<Deal, "stage" | "close_date">,
+  today: string = todayIso(),
+): boolean {
   return isOpen(deal.stage) && deal.close_date < today;
 }
 

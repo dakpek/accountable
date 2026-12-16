@@ -8,7 +8,15 @@ import type { Deal } from "../../lib/types";
 import { LateBadge } from "../ui/Badge";
 import s from "./pipeline.module.css";
 
-export function CardBody({ deal, today, dragging }: { deal: Deal; today: string; dragging?: boolean }) {
+export function CardBody({
+  deal,
+  today,
+  dragging,
+}: {
+  deal: Deal;
+  today: string;
+  dragging?: boolean;
+}) {
   const late = isLate(deal, today);
   const color = STAGE_STYLE[deal.stage].color;
   return (
@@ -32,7 +40,9 @@ export function CardBody({ deal, today, dragging }: { deal: Deal; today: string;
           </span>
         )}
       </div>
-      {deal.stage === "lost" && deal.lost_reason && <div className={s.reason}>{deal.lost_reason}</div>}
+      {deal.stage === "lost" && deal.lost_reason && (
+        <div className={s.reason}>{deal.lost_reason}</div>
+      )}
     </div>
   );
 }
@@ -40,12 +50,16 @@ export function CardBody({ deal, today, dragging }: { deal: Deal; today: string;
 /** A card that can be dragged with the mouse or the keyboard (R33, R36). */
 export function SortableCard({ deal, today }: { deal: Deal; today: string }) {
   const navigate = useNavigate();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+  });
   const style = { transform: CSS.Translate.toString(transform), transition };
 
   if (isDragging) {
     // Where the card will land: a short Sea Green line.
-    return <div ref={setNodeRef} style={style} className={s.slot} data-testid="drop-line" aria-hidden />;
+    return (
+      <div ref={setNodeRef} style={style} className={s.slot} data-testid="drop-line" aria-hidden />
+    );
   }
 
   return (
@@ -54,6 +68,8 @@ export function SortableCard({ deal, today }: { deal: Deal; today: string }) {
       style={style}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       aria-roledescription="Draggable deal"
       aria-label={`${deal.name}, ${deal.organization_name}, ${money(deal.value)}`}
       data-testid="deal-card"

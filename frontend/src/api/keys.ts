@@ -32,5 +32,7 @@ const related: Record<Resource, Group[]> = {
 };
 
 export async function invalidateAfter(client: QueryClient, resource: Resource): Promise<void> {
-  await Promise.all(related[resource].map((group) => client.invalidateQueries({ queryKey: [group] })));
+  await Promise.all(
+    related[resource].map((group) => client.invalidateQueries({ queryKey: [group] })),
+  );
 }

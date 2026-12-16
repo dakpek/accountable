@@ -14,7 +14,10 @@ export const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, { cont
 
   const cx = collisionRect.left + collisionRect.width / 2;
   const cy = collisionRect.top + collisionRect.height / 2;
-  const to = (x: number, y: number) => ({ x: x - collisionRect.width / 2, y: y - collisionRect.height / 2 });
+  const to = (x: number, y: number) => ({
+    x: x - collisionRect.width / 2,
+    y: y - collisionRect.height / 2,
+  });
   const centre = (r: ClientRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 
   const columns = STAGES.map((stage) => ({ stage, rect: droppableRects.get(stage) })).filter(
@@ -40,12 +43,16 @@ export const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, { cont
     if (next < 0 || next >= columns.length) return undefined;
     const cards = cardsIn(next);
     if (cards.length === 0) return to(centre(columns[next].rect).x, columns[next].rect.top + 30);
-    const nearest = cards.reduce((best, r) => (Math.abs(centre(r).y - cy) < Math.abs(centre(best).y - cy) ? r : best));
+    const nearest = cards.reduce((best, r) =>
+      Math.abs(centre(r).y - cy) < Math.abs(centre(best).y - cy) ? r : best,
+    );
     return to(centre(nearest).x, centre(nearest).y);
   }
 
   const cards = cardsIn(current);
   const target =
-    event.code === "ArrowDown" ? cards.find((r) => centre(r).y > cy + 2) : [...cards].reverse().find((r) => centre(r).y < cy - 2);
+    event.code === "ArrowDown"
+      ? cards.find((r) => centre(r).y > cy + 2)
+      : [...cards].reverse().find((r) => centre(r).y < cy - 2);
   return target ? to(centre(target).x, centre(target).y) : undefined;
 };

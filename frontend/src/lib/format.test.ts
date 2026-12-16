@@ -1,9 +1,12 @@
 import {
   axisMoney,
   formatDate,
+  formatDateTime,
+  formatLongDate,
   formatShortDate,
   initials,
   money,
+  moneyBare,
   moneyShort,
   percent,
   plural,
@@ -97,5 +100,24 @@ describe("websiteHref", () => {
     expect(websiteHref("HTTP://example.com")).toBe("HTTP://example.com");
     expect(websiteHref("example.com")).toBe("https://example.com");
     expect(websiteHref("httpie.io")).toBe("https://httpie.io");
+  });
+});
+
+describe("other forms", () => {
+  it("writes money without the currency, and negative amounts", () => {
+    expect(moneyBare(48_500)).toBe("$48,500");
+    expect(moneyShort(-96_400)).toBe("-$96.4K USD");
+    expect(moneyShort(12_340_000)).toBe("$12.3M USD");
+  });
+
+  it("writes long dates and times", () => {
+    expect(formatLongDate(new Date(2026, 11, 14))).toBe("Monday 14 December 2026");
+    expect(formatDateTime("2026-12-12T14:30:00")).toBe("12 Dec 2026, 14:30");
+  });
+
+  it("handles one minute ago and dates still to come", () => {
+    const now = new Date(2026, 11, 15, 14, 0);
+    expect(relativeTime("2026-12-15T13:59:00", now)).toBe("1 minute ago");
+    expect(relativeTime("2026-12-18T09:00:00", now)).toBe("18 Dec");
   });
 });

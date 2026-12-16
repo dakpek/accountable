@@ -20,14 +20,19 @@ def test_409_blocked(client, api):
     api.deal(org, contact, name="Fleet tracking")
     r = client.delete(f"/api/contacts/{contact['id']}")
     assert r.status_code == 409
-    assert r.json()["detail"] == "Priya Raman is the main contact on Fleet tracking. Give those deals another contact first."
+    assert (
+        r.json()["detail"]
+        == "Priya Raman is the main contact on Fleet tracking. Give those deals another contact first."
+    )
 
 
 def test_422_plain_messages(client):
     r = client.post("/api/organizations", json={})
     assert r.status_code == 422
     assert r.json()["detail"] == "Name is required"
-    r = client.post("/api/organizations", content="not json", headers={"content-type": "application/json"})
+    r = client.post(
+        "/api/organizations", content="not json", headers={"content-type": "application/json"}
+    )
     assert r.status_code == 422
     assert r.json()["detail"] == "The request couldn't be read"
     r = client.post("/api/deals/1/move", json={"stage": "done", "index": 0})

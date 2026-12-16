@@ -14,8 +14,12 @@ Read `docs/spec.md` first. It describes the whole product as it stands, and it's
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Tests
+## Checks
 
-Run `npm test` from the root before calling a piece of work finished. It runs every unit and end-to-end test (pytest, Vitest, then Playwright), carries on to the next suite if one fails, and exits with an error if any failed. Fix every failure.
+Run `npm run check` from the root before calling a piece of work finished. It checks formatting, lint, complexity, types and secrets, then runs every unit and end-to-end test with at least 80% unit test coverage. It carries on if one check fails, and exits with an error if any failed. Fix every failure without weakening a rule: if a rule doesn't suit the project, ask first.
+
+- `npm run check:quick`: the same without the end-to-end tests, for use while working
+- `npm run format`: fixes the formatting
+- `npm test`: only the tests (pytest, Vitest, then Playwright)
 
 To run one suite: `npm run test:api`, `npm run test:web` or `npm run test:e2e`. The tests use their own databases and ports, so `npm run dev` can stay running.

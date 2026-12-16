@@ -14,7 +14,12 @@ interface SegmentedControlProps<T extends string> {
   label: string;
 }
 
-export function SegmentedControl<T extends string>({ value, onChange, segments, label }: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({
+  value,
+  onChange,
+  segments,
+  label,
+}: SegmentedControlProps<T>) {
   return (
     <ToggleGroup.Root
       type="single"

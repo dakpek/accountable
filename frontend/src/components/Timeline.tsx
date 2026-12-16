@@ -87,11 +87,19 @@ export function Timeline({ activities, context }: TimelineProps) {
                 <li key={a.id} className={s.entry} data-testid="timeline-entry">
                   <TypeIcon type={a.type} />
                   <div className={s.body}>
-                    <div className={`${s.description} ${a.type === "stage_change" ? s.stageText : ""}`}>{a.description}</div>
+                    <div
+                      className={`${s.description} ${a.type === "stage_change" ? s.stageText : ""}`}
+                    >
+                      {a.description}
+                    </div>
                     <div className={s.meta}>
                       <span>{TYPE_STYLE[a.type].label}</span>
-                      <span className={s.time}>{format(parseLocalDateTime(a.occurred_at), "HH:mm")}</span>
-                      {showContact && <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>}
+                      <span className={s.time}>
+                        {format(parseLocalDateTime(a.occurred_at), "HH:mm")}
+                      </span>
+                      {showContact && (
+                        <Link to={`/contacts/${a.contact_id}`}>{a.contact_name}</Link>
+                      )}
                       {showDeal && <Link to={`/deals/${a.deal_id}`}>{a.deal_name}</Link>}
                     </div>
                     {a.follow_up_date && (
@@ -112,8 +120,17 @@ export function Timeline({ activities, context }: TimelineProps) {
                     <RowMenu
                       label={`Actions for ${TYPE_STYLE[a.type].label.toLowerCase()}`}
                       items={[
-                        { label: "Edit", icon: <Pencil aria-hidden />, onSelect: () => actions.editActivity(a) },
-                        { label: "Delete", icon: <Trash2 aria-hidden />, danger: true, onSelect: () => actions.deleteActivity(a) },
+                        {
+                          label: "Edit",
+                          icon: <Pencil aria-hidden />,
+                          onSelect: () => actions.editActivity(a),
+                        },
+                        {
+                          label: "Delete",
+                          icon: <Trash2 aria-hidden />,
+                          danger: true,
+                          onSelect: () => actions.deleteActivity(a),
+                        },
                       ]}
                     />
                   )}

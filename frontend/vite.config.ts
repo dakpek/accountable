@@ -4,7 +4,9 @@ import react from "@vitejs/plugin-react";
 
 // Older versions crash inside the test tools with an error that doesn't mention Node.
 if (Number(process.versions.node.split(".")[0]) < 24) {
-  throw new Error(`Accountable needs Node 24.15 or later, and this is Node ${process.versions.node}. Run "nvm install" in the project folder, then try again.`);
+  throw new Error(
+    `Accountable needs Node 24.15 or later, and this is Node ${process.versions.node}. Run "nvm install" in the project folder, then try again.`,
+  );
 }
 
 const apiPort = process.env.ACCOUNTABLE_API_PORT ?? "8000";
@@ -27,5 +29,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
     css: { modules: { classNameStrategy: "non-scoped" } },
+    coverage: {
+      // No report files: they copy the source, so a removed secret would still be found in them.
+      reporter: ["text", "text-summary"],
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

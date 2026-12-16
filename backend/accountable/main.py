@@ -43,9 +43,9 @@ def plain_message(error: dict) -> str:
         return f"{label} is required"
     if kind == "json_invalid" or kind == "model_attributes_type":
         return "The request couldn't be read"
-    if kind.startswith("date") or kind.startswith("datetime"):
+    if kind.startswith("date"):
         return f"{label} must be a valid date"
-    if kind.startswith("int") or kind.startswith("float"):
+    if kind.startswith(("int", "float")):
         return f"{label} must be a whole number"
     if kind == "literal_error":
         return f"Choose a valid {label.lower()}"
@@ -76,7 +76,10 @@ async def app_error(_request: Request, exc: AppError) -> JSONResponse:
 async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
     errors = exc.errors()
     return JSONResponse(
-        {"detail": plain_message(errors[0]) if errors else "Check the form and try again", "errors": [plain_message(e) for e in errors]},
+        {
+            "detail": plain_message(errors[0]) if errors else "Check the form and try again",
+            "errors": [plain_message(e) for e in errors],
+        },
         status_code=422,
     )
 

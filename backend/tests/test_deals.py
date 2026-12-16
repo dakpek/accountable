@@ -13,14 +13,28 @@ from conftest import TODAY
 
 
 def payload(deal: dict, **changes) -> DealIn:
-    base = {k: deal[k] for k in ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date", "lost_reason")}
+    base = {
+        k: deal[k]
+        for k in (
+            "name",
+            "organization_id",
+            "contact_id",
+            "stage",
+            "value",
+            "probability",
+            "close_date",
+            "lost_reason",
+        )
+    }
     return DealIn(**(base | changes))
 
 
 def stage_entries(conn, deal_id):
-    q = select(db.activities.c.description).where(
-        db.activities.c.deal_id == deal_id, db.activities.c.type == "stage_change"
-    ).order_by(db.activities.c.id)
+    q = (
+        select(db.activities.c.description)
+        .where(db.activities.c.deal_id == deal_id, db.activities.c.type == "stage_change")
+        .order_by(db.activities.c.id)
+    )
     return list(conn.scalars(q))
 
 
@@ -91,9 +105,13 @@ def test_stage_and_probability_changed_keeps_typed_value(conn, build):
 def test_probability_edited_flag(conn, build):
     deal = build.deal(build.org())
     # Typed the same number as before, but the client says it was edited.
-    kept = svc.update_deal(conn, deal["id"], payload(deal, stage="proposal", probability=10, probability_edited=True))
+    kept = svc.update_deal(
+        conn, deal["id"], payload(deal, stage="proposal", probability=10, probability_edited=True)
+    )
     assert kept["probability"] == 10
-    reset = svc.update_deal(conn, deal["id"], payload(kept, stage="negotiation", probability_edited=False))
+    reset = svc.update_deal(
+        conn, deal["id"], payload(kept, stage="negotiation", probability_edited=False)
+    )
     assert reset["probability"] == 60
 
 
@@ -151,7 +169,9 @@ def test_moving_back_leaves_close_date(conn, build):
 
 def test_close_date_typed_with_stage_change_is_kept(conn, build):
     deal = build.deal(build.org())
-    won = svc.update_deal(conn, deal["id"], payload(deal, stage="won", close_date=date(2026, 12, 1)))
+    won = svc.update_deal(
+        conn, deal["id"], payload(deal, stage="won", close_date=date(2026, 12, 1))
+    )
     assert won["close_date"] == date(2026, 12, 1)
 
 
@@ -185,7 +205,9 @@ def test_organization_change_with_new_contact(conn, build):
     old, new = build.org(), build.org()
     deal = build.deal(old, build.contact(old))
     there = build.contact(new)
-    moved = svc.update_deal(conn, deal["id"], payload(deal, organization_id=new["id"], contact_id=there["id"]))
+    moved = svc.update_deal(
+        conn, deal["id"], payload(deal, organization_id=new["id"], contact_id=there["id"])
+    )
     assert moved["contact_id"] == there["id"]
 
 

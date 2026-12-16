@@ -21,7 +21,12 @@ export function Deals() {
 
   const columns = useMemo<TableColumn<Deal>[]>(
     () => [
-      { id: "name", header: "Name", value: (d) => d.name, cell: (d) => <span className={t.primaryCell}>{d.name}</span> },
+      {
+        id: "name",
+        header: "Name",
+        value: (d) => d.name,
+        cell: (d) => <span className={t.primaryCell}>{d.name}</span>,
+      },
       {
         id: "organization",
         header: "Organization",
@@ -50,8 +55,24 @@ export function Deals() {
         sortValue: (d) => STAGES.indexOf(d.stage),
         cell: (d) => <StageBadge stage={d.stage} />,
       },
-      { id: "value", header: "Value", value: (d) => d.value, cell: (d) => money(d.value), align: "right", mono: true, searchable: false },
-      { id: "probability", header: "Probability", value: (d) => d.probability, cell: (d) => percent(d.probability), align: "right", mono: true, searchable: false },
+      {
+        id: "value",
+        header: "Value",
+        value: (d) => d.value,
+        cell: (d) => money(d.value),
+        align: "right",
+        mono: true,
+        searchable: false,
+      },
+      {
+        id: "probability",
+        header: "Probability",
+        value: (d) => d.probability,
+        cell: (d) => percent(d.probability),
+        align: "right",
+        mono: true,
+        searchable: false,
+      },
       {
         id: "expected",
         header: "Expected revenue",

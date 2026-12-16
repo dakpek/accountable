@@ -7,6 +7,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    CursorResult,
     Date,
     DateTime,
     ForeignKey,
@@ -129,6 +130,14 @@ def get_engine() -> Engine:
         event.listen(engine, "connect", _enable_foreign_keys)
         _engines[path] = engine
     return engine
+
+
+def inserted_id(result: CursorResult) -> int:
+    """The id of the one row that an insert added."""
+    key = result.inserted_primary_key
+    if key is None:
+        raise RuntimeError("The insert returned no id")
+    return key[0]
 
 
 def dispose_engines() -> None:

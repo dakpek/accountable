@@ -19,7 +19,11 @@ def board(build):
 
 
 def column(conn, stage):
-    q = select(db.deals.c.name, db.deals.c.position).where(db.deals.c.stage == stage).order_by(db.deals.c.position)
+    q = (
+        select(db.deals.c.name, db.deals.c.position)
+        .where(db.deals.c.stage == stage)
+        .order_by(db.deals.c.position)
+    )
     result = conn.execute(q).all()
     assert [r.position for r in result] == list(range(len(result))), "positions must run 0..n-1"
     return "".join(r.name for r in result)
@@ -70,7 +74,9 @@ def test_lost_reason_saved(conn, board):
 def test_moving_within_a_column_adds_no_entry(conn, board):
     move(conn, board, "c", "new", 0)
     count = conn.scalar(
-        select(db.activities.c.id).where(db.activities.c.deal_id == board["c"], db.activities.c.from_stage.is_not(None))
+        select(db.activities.c.id).where(
+            db.activities.c.deal_id == board["c"], db.activities.c.from_stage.is_not(None)
+        )
     )
     assert count is None
 
@@ -87,9 +93,8 @@ def test_one_transaction(test_db, monkeypatch):
         raise RuntimeError("disk full")
 
     monkeypatch.setattr(svc, "_record_stage_change", boom)
-    with pytest.raises(RuntimeError):
-        with test_db.begin() as conn:
-            svc.move_deal(conn, ids[0], DealMove(stage="won", index=0))
+    with pytest.raises(RuntimeError), test_db.begin() as conn:
+        svc.move_deal(conn, ids[0], DealMove(stage="won", index=0))
 
     with test_db.connect() as conn:
         assert column(conn, "new") == "abc"

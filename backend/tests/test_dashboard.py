@@ -22,8 +22,12 @@ def dash(conn, today=TODAY):
 def test_empty_database(conn):
     d = dash(conn)
     assert d["summary"] == {
-        "won_count": 0, "won_value": 0, "open_count": 0, "open_value": 0,
-        "expected_revenue": 0, "overdue_follow_ups": 0,
+        "won_count": 0,
+        "won_value": 0,
+        "open_count": 0,
+        "open_value": 0,
+        "expected_revenue": 0,
+        "overdue_follow_ups": 0,
     }
     assert d["facts"]["win_rate"] is None
     assert d["facts"]["change_on_last_month"] is None
@@ -105,13 +109,20 @@ def test_months_revenue_and_counts_with_edges(conn, build, org):
     build.deal(org, stage="lost", value=9000, close_date=date(2026, 5, 15))
     build.deal(org, stage="won", value=5000, close_date=date(2026, 12, 15))
     months = dash(conn)["months"]
-    assert [m["month"] for m in months][0] == "2026-01"
-    assert [m["label"] for m in months][-1] == "Dec"
+    assert months[0]["month"] == "2026-01"
+    assert months[-1]["label"] == "Dec"
     by = {m["month"]: m for m in months}
     assert (by["2026-01"]["revenue"], by["2026-01"]["won"]) == (1000, 1)
     assert (by["2026-05"]["revenue"], by["2026-05"]["won"], by["2026-05"]["lost"]) == (3000, 1, 1)
     assert by["2026-06"]["revenue"] == 4000
-    assert by["2026-03"] == {"month": "2026-03", "label": "Mar", "revenue": 0, "won": 0, "lost": 0, "current": False}
+    assert by["2026-03"] == {
+        "month": "2026-03",
+        "label": "Mar",
+        "revenue": 0,
+        "won": 0,
+        "lost": 0,
+        "current": False,
+    }
     assert by["2026-12"]["current"] is True
     assert sum(m["current"] for m in months) == 1
 
@@ -182,7 +193,9 @@ def test_endpoint_takes_the_client_date(client, api):
     org = api.org()
     contact = api.contact(org)
     api.activity(contact_id=contact["id"], follow_up_date="2026-12-20")
-    assert client.get("/api/dashboard?today=2026-12-19").json()["summary"]["overdue_follow_ups"] == 0
+    assert (
+        client.get("/api/dashboard?today=2026-12-19").json()["summary"]["overdue_follow_ups"] == 0
+    )
     body = client.get("/api/dashboard?today=2026-12-21").json()
     assert body["summary"]["overdue_follow_ups"] == 1
     assert body["today"] == "2026-12-21"

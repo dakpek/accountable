@@ -57,7 +57,9 @@ export function niceMax(max: number): number {
   if (max <= 0) return 30_000;
   const rawStep = max / 3;
   const magnitude = 10 ** Math.floor(Math.log10(rawStep));
-  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((f) => f * magnitude).find((v) => v >= rawStep)!;
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]
+    .map((f) => f * magnitude)
+    .find((v) => v >= rawStep)!;
   return step * 3;
 }
 
@@ -94,9 +96,18 @@ export function RevenueChart({ months }: { months: Month[] }) {
         </div>
       }
     >
-      <div data-testid="revenue-chart" role="img" aria-label="Revenue won each month as a line, and deals won and lost each month as bars, over the last 12 months">
+      <div
+        data-testid="revenue-chart"
+        role="img"
+        aria-label="Revenue won each month as a line, and deals won and lost each month as bars, over the last 12 months"
+      >
         <ResponsiveContainer width="100%" height={330}>
-          <ComposedChart data={months} margin={{ top: 28, right: 44, bottom: 0, left: 8 }} barGap={2} barCategoryGap="30%">
+          <ComposedChart
+            data={months}
+            margin={{ top: 28, right: 44, bottom: 0, left: 8 }}
+            barGap={2}
+            barCategoryGap="30%"
+          >
             <defs>
               <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stopColor={SEA} stopOpacity={0.22} />
@@ -104,9 +115,23 @@ export function RevenueChart({ months }: { months: Month[] }) {
               </linearGradient>
             </defs>
             {current && (
-              <ReferenceArea yAxisId="revenue" x1={current.label} x2={current.label} ifOverflow="visible"
+              <ReferenceArea
+                yAxisId="revenue"
+                x1={current.label}
+                x2={current.label}
+                ifOverflow="visible"
                 // Taller than the plot, so it holds the revenue label above and the month below.
-                shape={({ x = 0, y = 0, width = 0, height = 0 }: { x?: number; y?: number; width?: number; height?: number }) => (
+                shape={({
+                  x = 0,
+                  y = 0,
+                  width = 0,
+                  height = 0,
+                }: {
+                  x?: number;
+                  y?: number;
+                  width?: number;
+                  height?: number;
+                }) => (
                   <rect x={x} y={y - 26} width={width} height={height + 54} rx={10} fill={BAND} />
                 )}
               />
@@ -120,14 +145,22 @@ export function RevenueChart({ months }: { months: Month[] }) {
               axisLine={false}
               tickLine={false}
               interval={0}
-              tick={(props: { x?: number | string; y?: number | string; payload?: { value: string; index: number } }) => {
+              tick={(props: {
+                x?: number | string;
+                y?: number | string;
+                payload?: { value: string; index: number };
+              }) => {
                 const isCurrent = months[props.payload?.index ?? -1]?.current;
                 return (
                   <text
                     x={Number(props.x)}
                     y={Number(props.y) + 12}
                     textAnchor="middle"
-                    style={{ ...axisTick, fill: isCurrent ? "#073B4C" : SOFT, fontWeight: isCurrent ? 600 : 400 }}
+                    style={{
+                      ...axisTick,
+                      fill: isCurrent ? "#073B4C" : SOFT,
+                      fontWeight: isCurrent ? 600 : 400,
+                    }}
                   >
                     {props.payload?.value}
                   </text>
@@ -147,10 +180,32 @@ export function RevenueChart({ months }: { months: Month[] }) {
               axisLine={false}
               tickLine={false}
             />
-            <YAxis yAxisId="deals" orientation="right" hide domain={[0, maxCount * 3.3]} allowDecimals={false} />
+            <YAxis
+              yAxisId="deals"
+              orientation="right"
+              hide
+              domain={[0, maxCount * 3.3]}
+              allowDecimals={false}
+            />
             <Tooltip content={<Tip />} cursor={{ fill: "rgba(7,59,76,0.03)" }} />
-            <Bar yAxisId="deals" dataKey="won" name="Deals won" fill={SEA} radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={animate} />
-            <Bar yAxisId="deals" dataKey="lost" name="Deals lost" fill={RASPBERRY} radius={[3, 3, 0, 0]} maxBarSize={12} isAnimationActive={animate} />
+            <Bar
+              yAxisId="deals"
+              dataKey="won"
+              name="Deals won"
+              fill={SEA}
+              radius={[3, 3, 0, 0]}
+              maxBarSize={12}
+              isAnimationActive={animate}
+            />
+            <Bar
+              yAxisId="deals"
+              dataKey="lost"
+              name="Deals lost"
+              fill={RASPBERRY}
+              radius={[3, 3, 0, 0]}
+              maxBarSize={12}
+              isAnimationActive={animate}
+            />
             <Area
               yAxisId="revenue"
               type="monotone"
@@ -188,7 +243,12 @@ export function RevenueChart({ months }: { months: Month[] }) {
                       y={Number(props.y) - 14}
                       textAnchor="middle"
                       data-testid="current-month-label"
-                      style={{ fontFamily: "JetBrains Mono", fontSize: 12, fontWeight: 600, fill: "#073B4C" }}
+                      style={{
+                        fontFamily: "JetBrains Mono",
+                        fontSize: 12,
+                        fontWeight: 600,
+                        fill: "#073B4C",
+                      }}
                     >
                       {moneyShort(m.revenue)}
                     </text>

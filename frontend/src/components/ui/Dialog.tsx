@@ -12,21 +12,40 @@ interface DialogProps {
   children?: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  /** The id of the field to start on, without selecting its text. */
+  initialFocusId?: string;
 }
 
-/** A modal dialog. Escape and the close button close it. Focus starts on the first field or button. */
-export function Dialog({ open, onOpenChange, title, description, children, footer, wide }: DialogProps) {
+/** A modal dialog. Escape and the close button close it. Focus starts on the first field or button, or on `initialFocusId`. */
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  wide,
+  initialFocusId,
+}: DialogProps) {
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className={s.overlay} />
         <RadixDialog.Content
           className={`${s.dialog} ${wide ? s.dialogWide : ""}`}
+          onOpenAutoFocus={(event) => {
+            const field = initialFocusId && document.getElementById(initialFocusId);
+            if (!field) return;
+            event.preventDefault();
+            field.focus();
+          }}
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <RadixDialog.Title className={s.dialogTitle}>{title}</RadixDialog.Title>
           {description ? (
-            <RadixDialog.Description className={s.dialogDescription}>{description}</RadixDialog.Description>
+            <RadixDialog.Description className={s.dialogDescription}>
+              {description}
+            </RadixDialog.Description>
           ) : null}
           {children && <div className={s.dialogBody}>{children}</div>}
           {footer && <div className={s.dialogFooter}>{footer}</div>}
@@ -57,7 +76,17 @@ interface ConfirmDialogProps {
 }
 
 /** Asks before a delete. The confirm button is Raspberry (R21). */
-export function ConfirmDialog({ open, onOpenChange, title, children, confirmLabel, onConfirm, busy, disabled, blocked }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  onOpenChange,
+  title,
+  children,
+  confirmLabel,
+  onConfirm,
+  busy,
+  disabled,
+  blocked,
+}: ConfirmDialogProps) {
   return (
     <Dialog
       open={open}

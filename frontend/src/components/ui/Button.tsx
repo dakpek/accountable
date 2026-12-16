@@ -9,8 +9,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
 }
 
-export function Button({ variant = "primary", size = "normal", className, type = "button", ...rest }: ButtonProps) {
-  const classes = [s.button, s[variant], size === "small" ? s.small : "", className ?? ""].join(" ");
+export function Button({
+  variant = "primary",
+  size = "normal",
+  className,
+  type = "button",
+  ...rest
+}: ButtonProps) {
+  const classes = [s.button, s[variant], size === "small" ? s.small : "", className ?? ""].join(
+    " ",
+  );
   return <button type={type} className={classes} {...rest} />;
 }
 
@@ -20,5 +28,13 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export function IconButton({ label, className, type = "button", ...rest }: IconButtonProps) {
-  return <button type={type} aria-label={label} title={label} className={`${s.iconButton} ${className ?? ""}`} {...rest} />;
+  return (
+    <button
+      type={type}
+      aria-label={label}
+      title={label}
+      className={`${s.iconButton} ${className ?? ""}`}
+      {...rest}
+    />
+  );
 }

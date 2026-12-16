@@ -3,7 +3,7 @@
 from sqlalchemy import Connection, delete, insert, select, update
 
 from accountable import clock
-from accountable.db import activities, contacts, deals
+from accountable.db import activities, contacts, deals, inserted_id
 from accountable.errors import Conflict, Invalid
 from accountable.schemas import ActivityIn
 from accountable.services.queries import activity_select, get_activity_row, newest_first, rows
@@ -22,9 +22,15 @@ def deal_timeline(conn: Connection, deal_id: int) -> list[dict]:
 
 
 def _check_links(conn: Connection, data: ActivityIn) -> None:
-    if data.contact_id is not None and conn.scalar(select(contacts.c.id).where(contacts.c.id == data.contact_id)) is None:
+    if (
+        data.contact_id is not None
+        and conn.scalar(select(contacts.c.id).where(contacts.c.id == data.contact_id)) is None
+    ):
         raise Invalid("Choose a contact who exists")
-    if data.deal_id is not None and conn.scalar(select(deals.c.id).where(deals.c.id == data.deal_id)) is None:
+    if (
+        data.deal_id is not None
+        and conn.scalar(select(deals.c.id).where(deals.c.id == data.deal_id)) is None
+    ):
         raise Invalid("Choose a deal that exists")
 
 
@@ -50,9 +56,9 @@ def _values(data: ActivityIn) -> dict:
 def create_activity(conn: Connection, data: ActivityIn) -> dict:
     _check_links(conn, data)
     now = clock.now()
-    new_id = conn.execute(
-        insert(activities).values(**_values(data), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    new_id = inserted_id(
+        conn.execute(insert(activities).values(**_values(data), created_at=now, updated_at=now))
+    )
     return get_activity_row(conn, new_id)
 
 
@@ -60,7 +66,9 @@ def update_activity(conn: Connection, activity_id: int, data: ActivityIn) -> dic
     _editable(conn, activity_id)
     _check_links(conn, data)
     conn.execute(
-        update(activities).where(activities.c.id == activity_id).values(**_values(data), updated_at=clock.now())
+        update(activities)
+        .where(activities.c.id == activity_id)
+        .values(**_values(data), updated_at=clock.now())
     )
     return get_activity_row(conn, activity_id)
 
@@ -75,6 +83,8 @@ def set_done(conn: Connection, activity_id: int, done: bool) -> dict:
     if current["follow_up_date"] is None:
         raise Invalid("Only a follow-up can be marked done")
     conn.execute(
-        update(activities).where(activities.c.id == activity_id).values(done=done, updated_at=clock.now())
+        update(activities)
+        .where(activities.c.id == activity_id)
+        .values(done=done, updated_at=clock.now())
     )
     return get_activity_row(conn, activity_id)

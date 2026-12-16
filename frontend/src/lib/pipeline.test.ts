@@ -2,7 +2,13 @@ import { applyMove, boardTotals, columnTotals, groupByStage } from "./pipeline";
 import type { Deal, Stage } from "./types";
 
 let nextId = 1;
-function deal(stage: Stage, value: number, probability: number, position: number, name = `d${nextId}`): Deal {
+function deal(
+  stage: Stage,
+  value: number,
+  probability: number,
+  position: number,
+  name = `d${nextId}`,
+): Deal {
   return {
     id: nextId++,
     name,
@@ -20,9 +26,8 @@ function deal(stage: Stage, value: number, probability: number, position: number
 }
 
 function names(deals: Deal[], stage: Stage): string {
-  return groupByStage(deals)
-    [stage].map((d) => d.name)
-    .join("");
+  const column = groupByStage(deals)[stage];
+  return column.map((d) => d.name).join("");
 }
 
 function sample(): Deal[] {

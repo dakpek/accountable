@@ -7,7 +7,8 @@ import s from "./forms.module.css";
 export function ServerError({ error, onNavigate }: { error: unknown; onNavigate?: () => void }) {
   if (!error) return null;
   const message = error instanceof Error ? error.message : "Something went wrong. Try again.";
-  const deals = error instanceof ApiError ? (error.body.blocking_deals as DealRef[] | undefined) : undefined;
+  const deals =
+    error instanceof ApiError ? (error.body.blocking_deals as DealRef[] | undefined) : undefined;
   return (
     <div className={s.serverError} role="alert">
       {message}
@@ -15,7 +16,9 @@ export function ServerError({ error, onNavigate }: { error: unknown; onNavigate?
         <ul>
           {deals.map((d) => (
             <li key={d.id}>
-              <Link to={`/deals/${d.id}`} onClick={onNavigate}>{d.name}</Link>
+              <Link to={`/deals/${d.id}`} onClick={onNavigate}>
+                {d.name}
+              </Link>
             </li>
           ))}
         </ul>

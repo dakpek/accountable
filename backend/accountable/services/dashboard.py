@@ -44,7 +44,9 @@ def funnel(conn: Connection, all_deals: list[dict]) -> list[dict]:
     """Value of the deals that reached each stage at some point (decision 5)."""
     furthest = {d["id"]: funnel_rank(d["stage"]) for d in all_deals}
     history = conn.execute(
-        select(activities.c.deal_id, activities.c.to_stage).where(activities.c.type == "stage_change")
+        select(activities.c.deal_id, activities.c.to_stage).where(
+            activities.c.type == "stage_change"
+        )
     )
     for deal_id, to_stage in history:
         if deal_id in furthest and to_stage:
@@ -52,7 +54,9 @@ def funnel(conn: Connection, all_deals: list[dict]) -> list[dict]:
     result = []
     for rank, stage in enumerate(FUNNEL_STAGES):
         reached = [d for d in all_deals if furthest[d["id"]] >= rank]
-        result.append({"stage": stage, "value": sum(d["value"] for d in reached), "count": len(reached)})
+        result.append(
+            {"stage": stage, "value": sum(d["value"] for d in reached), "count": len(reached)}
+        )
     return result
 
 
@@ -87,7 +91,9 @@ def get_dashboard(conn: Connection, today: date) -> dict:
 
     change = None
     if last_month["revenue"]:
-        change = round((this_month["revenue"] - last_month["revenue"]) / last_month["revenue"] * 100)
+        change = round(
+            (this_month["revenue"] - last_month["revenue"]) / last_month["revenue"] * 100
+        )
 
     return {
         "today": today,
@@ -96,7 +102,9 @@ def get_dashboard(conn: Connection, today: date) -> dict:
             "won_value": this_month["revenue"],
             "open_count": len(open_deals),
             "open_value": sum(d["value"] for d in open_deals),
-            "expected_revenue": round(sum(_expected(d["value"], d["probability"]) for d in open_deals)),
+            "expected_revenue": round(
+                sum(_expected(d["value"], d["probability"]) for d in open_deals)
+            ),
             "overdue_follow_ups": len(tasks["overdue"]),
         },
         "facts": {
@@ -115,7 +123,11 @@ def get_dashboard(conn: Connection, today: date) -> dict:
                 "count": sum(1 for d in open_deals if d["stage"] == stage),
                 "value": sum(d["value"] for d in open_deals if d["stage"] == stage),
                 "expected_revenue": round(
-                    sum(_expected(d["value"], d["probability"]) for d in open_deals if d["stage"] == stage)
+                    sum(
+                        _expected(d["value"], d["probability"])
+                        for d in open_deals
+                        if d["stage"] == stage
+                    )
                 ),
             }
             for stage in OPEN_STAGES
@@ -123,5 +135,3 @@ def get_dashboard(conn: Connection, today: date) -> dict:
         "follow_ups": tasks,
         "recent": rows(conn, newest_first(activity_select()).limit(10)),
     }
-
-

@@ -22,7 +22,12 @@ export function Contacts() {
 
   const columns = useMemo<TableColumn<Contact>[]>(
     () => [
-      { id: "name", header: "Name", value: (c) => c.name, cell: (c) => <span className={t.primaryCell}>{c.name}</span> },
+      {
+        id: "name",
+        header: "Name",
+        value: (c) => c.name,
+        cell: (c) => <span className={t.primaryCell}>{c.name}</span>,
+      },
       {
         id: "organization",
         header: "Organization",
@@ -37,7 +42,12 @@ export function Contacts() {
           ),
       },
       { id: "job_title", header: "Job title", value: (c) => c.job_title },
-      { id: "email", header: "Email", value: (c) => c.email, cell: (c) => <span className={t.secondary}>{c.email}</span> },
+      {
+        id: "email",
+        header: "Email",
+        value: (c) => c.email,
+        cell: (c) => <span className={t.secondary}>{c.email}</span>,
+      },
       { id: "phone", header: "Phone", value: (c) => c.phone, mono: true },
       {
         id: "status",
@@ -51,9 +61,14 @@ export function Contacts() {
 
   const segments = [
     { value: "all" as Filter, label: "All", count: all.length },
-    ...STATUSES.map((st) => ({ value: st as Filter, label: STATUS_STYLE[st].label, count: all.filter((c) => c.status === st).length })),
+    ...STATUSES.map((st) => ({
+      value: st as Filter,
+      label: STATUS_STYLE[st].label,
+      count: all.filter((c) => c.status === st).length,
+    })),
   ];
-  const noun = filter === "all" ? "contacts" : `${STATUS_STYLE[filter].label.toLowerCase()} contacts`;
+  const noun =
+    filter === "all" ? "contacts" : `${STATUS_STYLE[filter].label.toLowerCase()} contacts`;
 
   return (
     <>
@@ -61,7 +76,11 @@ export function Contacts() {
         title="Contacts"
         line="The people you deal with: leads, qualified contacts and customers."
         actions={
-          <Button onClick={() => actions.newContact(filter === "all" ? undefined : { status: filter })}>New contact +</Button>
+          <Button
+            onClick={() => actions.newContact(filter === "all" ? undefined : { status: filter })}
+          >
+            New contact +
+          </Button>
         }
       />
       {isLoading ? (
@@ -80,7 +99,14 @@ export function Contacts() {
           onDelete={(c) => actions.deleteContact(c)}
           emptyLine={`No ${noun} here yet.`}
           searchLabel="Search contacts"
-          toolbar={<SegmentedControl<Filter> label="Filter by status" value={filter} onChange={setFilter} segments={segments} />}
+          toolbar={
+            <SegmentedControl<Filter>
+              label="Filter by status"
+              value={filter}
+              onChange={setFilter}
+              segments={segments}
+            />
+          }
         />
       )}
     </>

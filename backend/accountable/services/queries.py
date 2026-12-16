@@ -21,7 +21,9 @@ def organization_select() -> Select:
     )
     open_deals = and_(deals.c.organization_id == organizations.c.id, deals.c.stage.in_(OPEN_STAGES))
     open_count = select(func.count()).where(open_deals).scalar_subquery()
-    open_value = select(func.coalesce(func.sum(deals.c.value), 0)).where(open_deals).scalar_subquery()
+    open_value = (
+        select(func.coalesce(func.sum(deals.c.value), 0)).where(open_deals).scalar_subquery()
+    )
     return select(
         organizations.c.id,
         organizations.c.name,
@@ -71,26 +73,23 @@ def deal_select() -> Select:
 
 
 def activity_select() -> Select:
-    return (
-        select(
-            activities.c.id,
-            activities.c.type,
-            activities.c.contact_id,
-            _contact_for_activity.c.name.label("contact_name"),
-            activities.c.deal_id,
-            _deal_for_activity.c.name.label("deal_name"),
-            activities.c.description,
-            activities.c.occurred_at,
-            activities.c.follow_up_date,
-            activities.c.done,
-            activities.c.from_stage,
-            activities.c.to_stage,
-        )
-        .select_from(
-            activities.outerjoin(
-                _contact_for_activity, activities.c.contact_id == _contact_for_activity.c.id
-            ).outerjoin(_deal_for_activity, activities.c.deal_id == _deal_for_activity.c.id)
-        )
+    return select(
+        activities.c.id,
+        activities.c.type,
+        activities.c.contact_id,
+        _contact_for_activity.c.name.label("contact_name"),
+        activities.c.deal_id,
+        _deal_for_activity.c.name.label("deal_name"),
+        activities.c.description,
+        activities.c.occurred_at,
+        activities.c.follow_up_date,
+        activities.c.done,
+        activities.c.from_stage,
+        activities.c.to_stage,
+    ).select_from(
+        activities.outerjoin(
+            _contact_for_activity, activities.c.contact_id == _contact_for_activity.c.id
+        ).outerjoin(_deal_for_activity, activities.c.deal_id == _deal_for_activity.c.id)
     )
 
 
@@ -99,7 +98,13 @@ def newest_first(query: Select) -> Select:
 
 
 def stage_order():
-    return case({s: i for i, s in enumerate(["new", "qualified", "proposal", "negotiation", "won", "lost"])}, value=deals.c.stage)
+    return case(
+        {
+            s: i
+            for i, s in enumerate(["new", "qualified", "proposal", "negotiation", "won", "lost"])
+        },
+        value=deals.c.stage,
+    )
 
 
 def rows(conn: Connection, query: Select) -> list[dict]:
@@ -114,11 +119,17 @@ def one(conn: Connection, query: Select, missing: str) -> dict:
 
 
 def get_organization_row(conn: Connection, organization_id: int) -> dict:
-    return one(conn, organization_select().where(organizations.c.id == organization_id), "That organization doesn't exist.")
+    return one(
+        conn,
+        organization_select().where(organizations.c.id == organization_id),
+        "That organization doesn't exist.",
+    )
 
 
 def get_contact_row(conn: Connection, contact_id: int) -> dict:
-    return one(conn, contact_select().where(contacts.c.id == contact_id), "That contact doesn't exist.")
+    return one(
+        conn, contact_select().where(contacts.c.id == contact_id), "That contact doesn't exist."
+    )
 
 
 def get_deal_row(conn: Connection, deal_id: int) -> dict:
@@ -126,4 +137,8 @@ def get_deal_row(conn: Connection, deal_id: int) -> dict:
 
 
 def get_activity_row(conn: Connection, activity_id: int) -> dict:
-    return one(conn, activity_select().where(activities.c.id == activity_id), "That activity doesn't exist.")
+    return one(
+        conn,
+        activity_select().where(activities.c.id == activity_id),
+        "That activity doesn't exist.",
+    )

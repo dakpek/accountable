@@ -14,7 +14,12 @@ export function Organizations() {
 
   const columns = useMemo<TableColumn<Organization>[]>(
     () => [
-      { id: "name", header: "Name", value: (o) => o.name, cell: (o) => <span className={t.primaryCell}>{o.name}</span> },
+      {
+        id: "name",
+        header: "Name",
+        value: (o) => o.name,
+        cell: (o) => <span className={t.primaryCell}>{o.name}</span>,
+      },
       { id: "industry", header: "Industry", value: (o) => o.industry },
       {
         id: "website",
@@ -22,14 +27,41 @@ export function Organizations() {
         value: (o) => o.website.replace(/^https?:\/\//i, ""),
         cell: (o) =>
           o.website ? (
-            <a href={websiteHref(o.website)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+            <a
+              href={websiteHref(o.website)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+            >
               {o.website.replace(/^https?:\/\//i, "")}
             </a>
           ) : null,
       },
-      { id: "contacts", header: "Contacts", value: (o) => o.contact_count, align: "right", mono: true, searchable: false },
-      { id: "open_deals", header: "Open deals", value: (o) => o.open_deal_count, align: "right", mono: true, searchable: false },
-      { id: "open_value", header: "Open value", value: (o) => o.open_value, cell: (o) => money(o.open_value), align: "right", mono: true, searchable: false },
+      {
+        id: "contacts",
+        header: "Contacts",
+        value: (o) => o.contact_count,
+        align: "right",
+        mono: true,
+        searchable: false,
+      },
+      {
+        id: "open_deals",
+        header: "Open deals",
+        value: (o) => o.open_deal_count,
+        align: "right",
+        mono: true,
+        searchable: false,
+      },
+      {
+        id: "open_value",
+        header: "Open value",
+        value: (o) => o.open_value,
+        cell: (o) => money(o.open_value),
+        align: "right",
+        mono: true,
+        searchable: false,
+      },
     ],
     [],
   );

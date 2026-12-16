@@ -34,8 +34,14 @@ def test_update_and_get(conn, build):
     contact = build.contact(org, name="Ana")
     deal = build.deal(org, contact)
     build.activity(contact=contact, description="first")
-    updated = svc.update_contact(conn, contact["id"], ContactIn(name="Ana Lee", organization_id=org["id"], status="customer"))
-    assert (updated["name"], updated["status"], updated["organization_name"]) == ("Ana Lee", "customer", "Kestrel")
+    updated = svc.update_contact(
+        conn, contact["id"], ContactIn(name="Ana Lee", organization_id=org["id"], status="customer")
+    )
+    assert (updated["name"], updated["status"], updated["organization_name"]) == (
+        "Ana Lee",
+        "customer",
+        "Kestrel",
+    )
     detail = svc.get_contact(conn, contact["id"])
     assert detail["organization"]["name"] == "Kestrel"
     assert [d["id"] for d in detail["deals"]] == [deal["id"]]
@@ -62,7 +68,10 @@ def test_delete_free_contact_keeps_shared_activities(conn, build):
     shared = build.activity(contact=contact, deal=deal)
     assert svc.delete_impact(conn, contact["id"]) == {"blocking_deals": [], "activities": 1}
     svc.delete_contact(conn, contact["id"])
-    ids = {r.id: r.contact_id for r in conn.execute(select(db.activities.c.id, db.activities.c.contact_id))}
+    ids = {
+        r.id: r.contact_id
+        for r in conn.execute(select(db.activities.c.id, db.activities.c.contact_id))
+    }
     assert only["id"] not in ids
     assert ids[shared["id"]] is None
 

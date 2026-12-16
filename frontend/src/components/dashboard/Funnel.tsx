@@ -9,7 +9,11 @@ import s from "./dashboard.module.css";
 export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
   const first = steps[0]?.value ?? 0;
   return (
-    <Panel title="Sales funnel" sub="Value of deals that reached each stage" aria-label="Sales funnel">
+    <Panel
+      title="Sales funnel"
+      sub="Value of deals that reached each stage"
+      aria-label="Sales funnel"
+    >
       {first === 0 ? (
         <EmptyState small line="No deals here yet." />
       ) : (
@@ -24,7 +28,8 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
                   <div className={s.fstep} style={{ marginTop: 0 }}>
                     <span />
                     <div className={s.carried}>
-                      {previous.value ? percent((step.value / previous.value) * 100) : "0%"} carried on
+                      {previous.value ? percent((step.value / previous.value) * 100) : "0%"} carried
+                      on
                     </div>
                   </div>
                 )}
@@ -33,7 +38,11 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
                   <div
                     className={s.fbar}
                     data-testid={`funnel-${step.stage}`}
-                    style={{ width: `${Math.max(share, 48)}%`, background: style.color, color: style.onColor }}
+                    style={{
+                      width: `${Math.max(share, 48)}%`,
+                      background: style.color,
+                      color: style.onColor,
+                    }}
                     title={`${step.count} ${step.count === 1 ? "deal" : "deals"}`}
                   >
                     <span>{moneyShort(step.value)}</span>

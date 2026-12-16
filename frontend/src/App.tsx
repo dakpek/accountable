@@ -24,7 +24,8 @@ const queryClient = new QueryClient({
       staleTime: 5_000,
       refetchOnWindowFocus: true,
       // A record that doesn't exist won't appear on a second try.
-      retry: (failures, error) => !(error instanceof ApiError && error.status < 500) && failures < 1,
+      retry: (failures, error) =>
+        !(error instanceof ApiError && error.status < 500) && failures < 1,
     },
   },
 });

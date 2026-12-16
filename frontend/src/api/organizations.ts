@@ -11,11 +11,18 @@ export interface OrganizationInput {
 }
 
 export function useOrganizations() {
-  return useQuery({ queryKey: keys.organizations, queryFn: () => api.get<Organization[]>("/organizations") });
+  return useQuery({
+    queryKey: keys.organizations,
+    queryFn: () => api.get<Organization[]>("/organizations"),
+  });
 }
 
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`), enabled: isRecordId(id) });
+  return useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+    enabled: isRecordId(id),
+  });
 }
 
 export function fetchOrganizationImpact(id: number) {
@@ -26,7 +33,9 @@ export function useSaveOrganization() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id?: number; data: OrganizationInput }) =>
-      id ? api.put<Organization>(`/organizations/${id}`, data) : api.post<Organization>("/organizations", data),
+      id
+        ? api.put<Organization>(`/organizations/${id}`, data)
+        : api.post<Organization>("/organizations", data),
     onSuccess: () => invalidateAfter(client, "organization"),
   });
 }

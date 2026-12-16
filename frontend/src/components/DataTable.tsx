@@ -79,7 +79,9 @@ export function DataTable<T extends { id: number }>({
   searchLabel,
 }: DataTableProps<T>) {
   const navigate = useNavigate();
-  const [sorting, setSorting] = useState<SortingState>([{ id: initialSort.id, desc: !!initialSort.desc }]);
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: initialSort.id, desc: !!initialSort.desc },
+  ]);
   const [search, setSearch] = useState("");
 
   const tableColumns = useMemo(() => {
@@ -105,12 +107,15 @@ export function DataTable<T extends { id: number }>({
     data: rows,
     state: { sorting, globalFilter: search },
     onSortingChange: setSorting,
-    onGlobalFilterChange: (updater) => setSearch(typeof updater === "function" ? updater(search) : (updater ?? "")),
+    onGlobalFilterChange: (updater) =>
+      setSearch(typeof updater === "function" ? updater(search) : (updater ?? "")),
     enableSortingRemoval: false,
     sortDescFirst: false,
     getColumnCanGlobalFilter: (column) => byId.get(column.id)?.searchable !== false,
     globalFilterFn: (row, columnId, filterValue) => {
-      const needle = String(filterValue ?? "").trim().toLowerCase();
+      const needle = String(filterValue ?? "")
+        .trim()
+        .toLowerCase();
       if (!needle) return true;
       const col = byId.get(columnId);
       const value = col ? col.value(row.original) : undefined;
@@ -119,11 +124,7 @@ export function DataTable<T extends { id: number }>({
   });
 
   const visible = table.getRowModel().rows;
-  const newButton = (
-    <Button onClick={onNew}>
-      New {noun.one} +
-    </Button>
-  );
+  const newButton = <Button onClick={onNew}>New {noun.one} +</Button>;
 
   return (
     <div>
@@ -167,7 +168,13 @@ export function DataTable<T extends { id: number }>({
                       <th
                         key={header.id}
                         className={col.align === "right" ? s.right : undefined}
-                        aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
+                        aria-sort={
+                          sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : undefined
+                        }
                       >
                         <button
                           type="button"
@@ -192,7 +199,10 @@ export function DataTable<T extends { id: number }>({
                 <tr key={row.id} onClick={() => navigate(rowHref(row.original))}>
                   {row.getAllCells().map((cell) => {
                     const col = byId.get(cell.column.id)!;
-                    const classes = [col.align === "right" ? s.right : "", col.mono ? s.mono : ""].join(" ");
+                    const classes = [
+                      col.align === "right" ? s.right : "",
+                      col.mono ? s.mono : "",
+                    ].join(" ");
                     return (
                       <td key={cell.id} className={classes}>
                         {col.cell ? col.cell(row.original) : (col.value(row.original) ?? "")}
@@ -203,8 +213,17 @@ export function DataTable<T extends { id: number }>({
                     <RowMenu
                       label={`Actions for ${String(columns[0].value(row.original))}`}
                       items={[
-                        { label: "Edit", icon: <Pencil aria-hidden />, onSelect: () => onEdit(row.original) },
-                        { label: "Delete", icon: <Trash2 aria-hidden />, danger: true, onSelect: () => onDelete(row.original) },
+                        {
+                          label: "Edit",
+                          icon: <Pencil aria-hidden />,
+                          onSelect: () => onEdit(row.original),
+                        },
+                        {
+                          label: "Delete",
+                          icon: <Trash2 aria-hidden />,
+                          danger: true,
+                          onSelect: () => onDelete(row.original),
+                        },
                       ]}
                     />
                   </td>

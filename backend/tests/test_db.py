@@ -19,7 +19,9 @@ def test_contact_with_unknown_organization_is_refused(conn):
 def test_activity_without_contact_or_deal_is_refused(conn):
     with pytest.raises(IntegrityError):
         conn.execute(
-            insert(db.activities).values(type="note", description="x", occurred_at=datetime(2026, 1, 1))
+            insert(db.activities).values(
+                type="note", description="x", occurred_at=datetime(2026, 1, 1)
+            )
         )
 
 

@@ -4,10 +4,8 @@ import { toast } from "sonner";
 import { useSaveOrganization } from "../../api/organizations";
 import { organizationSchema, type OrganizationValues } from "../../lib/schemas";
 import type { Organization } from "../../lib/types";
-import { Button } from "../ui/Button";
-import { Dialog } from "../ui/Dialog";
 import { Field, Input, Textarea } from "../ui/Field";
-import { ServerError } from "./ServerError";
+import { FormDialog } from "./FormDialog";
 import s from "./forms.module.css";
 
 interface Props {
@@ -43,38 +41,29 @@ export function OrganizationForm({ organization, onClose, onSaved }: Props) {
   });
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => !open && onClose()}
+    <FormDialog
+      formId="organization-form"
       title={organization ? "Edit organization" : "New organization"}
-      footer={
-        <>
-          <Button variant="plain" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" form="organization-form" disabled={save.isPending}>
-            {save.isPending ? "Saving..." : "Save"}
-          </Button>
-        </>
-      }
+      saving={save.isPending}
+      error={save.error}
+      onSubmit={submit}
+      onClose={onClose}
+      initialFocusId="org-name"
     >
-      <form id="organization-form" className={s.form} onSubmit={submit} noValidate>
-        <Field label="Name" htmlFor="org-name" required error={errors.name?.message}>
-          <Input id="org-name" autoFocus invalid={!!errors.name} {...register("name")} />
+      <Field label="Name" htmlFor="org-name" required error={errors.name?.message}>
+        <Input id="org-name" invalid={!!errors.name} {...register("name")} />
+      </Field>
+      <div className={s.row}>
+        <Field label="Industry" htmlFor="org-industry">
+          <Input id="org-industry" placeholder="Software" {...register("industry")} />
         </Field>
-        <div className={s.row}>
-          <Field label="Industry" htmlFor="org-industry">
-            <Input id="org-industry" placeholder="Software" {...register("industry")} />
-          </Field>
-          <Field label="Website" htmlFor="org-website">
-            <Input id="org-website" placeholder="https://example.com" {...register("website")} />
-          </Field>
-        </div>
-        <Field label="Notes" htmlFor="org-notes">
-          <Textarea id="org-notes" rows={3} {...register("notes")} />
+        <Field label="Website" htmlFor="org-website">
+          <Input id="org-website" placeholder="https://example.com" {...register("website")} />
         </Field>
-        <ServerError error={save.error} />
-      </form>
-    </Dialog>
+      </div>
+      <Field label="Notes" htmlFor="org-notes">
+        <Textarea id="org-notes" rows={3} {...register("notes")} />
+      </Field>
+    </FormDialog>
   );
 }

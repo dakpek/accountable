@@ -16,33 +16,110 @@ import { isLate, todayIso } from "../lib/dates";
 import { formatDate, money, percent } from "../lib/format";
 import { expectedRevenue } from "../lib/pipeline";
 import { STAGE_STYLE, STAGES } from "../lib/stages";
-import type { Stage } from "../lib/types";
+import type { Deal, Stage } from "../lib/types";
 import { MissingRecord } from "./NotFound";
 import p from "./pages.module.css";
 
 const END_OF_COLUMN = 1_000_000;
+
+/** Change the stage in one click. Lost asks for a reason first. */
+function StagePicker({ deal }: { deal: Deal }) {
+  const move = useMoveDeal({
+    onError: (e) => toast.error(`The stage wasn't changed. ${errorMessage(e)}`),
+  });
+  const [askReason, setAskReason] = useState(false);
+
+  function changeStage(stage: Stage, lostReason: string | null = null) {
+    move.move(
+      { id: deal.id, stage, index: END_OF_COLUMN, lost_reason: lostReason },
+      { onSuccess: () => toast.success(`Moved to ${STAGE_STYLE[stage].label}`) },
+    );
+  }
+
+  return (
+    <>
+      <div className={p.stageSelect} role="radiogroup" aria-label="Stage">
+        {STAGES.map((stage) => (
+          <button
+            key={stage}
+            type="button"
+            role="radio"
+            aria-checked={deal.stage === stage}
+            className={p.stageOption}
+            style={
+              deal.stage === stage
+                ? { background: STAGE_STYLE[stage].pale, color: STAGE_STYLE[stage].ink }
+                : undefined
+            }
+            disabled={move.isPending}
+            onClick={() => {
+              // Already at this stage: nothing to change. Edit changes a lost reason.
+              if (stage === deal.stage) return;
+              if (stage === "lost") setAskReason(true);
+              else changeStage(stage);
+            }}
+          >
+            <span
+              className={p.stageDot}
+              style={{ background: STAGE_STYLE[stage].color }}
+              aria-hidden
+            />
+            {STAGE_STYLE[stage].label}
+          </button>
+        ))}
+      </div>
+      {askReason && (
+        <LostReasonDialog
+          dealName={deal.name}
+          onDone={(reason) => {
+            setAskReason(false);
+            changeStage("lost", reason);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function DealFigures({ deal }: { deal: Deal }) {
+  const late = isLate(deal, todayIso());
+  return (
+    <div className={p.figures}>
+      <div className={p.figure}>
+        <div className={p.figureLabel}>Value</div>
+        <div className={p.figureValue}>{money(deal.value)}</div>
+      </div>
+      <div className={p.figure}>
+        <div className={p.figureLabel}>Probability of close</div>
+        <div className={p.figureValue}>{percent(deal.probability)}</div>
+      </div>
+      <div className={p.figure}>
+        <div className={p.figureLabel}>Expected revenue</div>
+        <div className={p.figureValue}>{money(expectedRevenue(deal))}</div>
+      </div>
+      <div className={p.figure}>
+        <div className={p.figureLabel}>
+          {deal.stage === "won" || deal.stage === "lost" ? "Close date" : "Expected close date"}
+        </div>
+        <div className={p.figureValue}>
+          <span className={late ? p.lateDate : undefined}>{formatDate(deal.close_date)}</span>
+          {late && <LateBadge />}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function DealPage() {
   const id = Number(useParams().id);
   const navigate = useNavigate();
   const actions = useActions();
   const { data: deal, error, isLoading } = useDeal(id);
-  const move = useMoveDeal({ onError: (e) => toast.error(`The stage wasn't changed. ${errorMessage(e)}`) });
-  const [askReason, setAskReason] = useState(false);
 
   if (isLoading) return <Loading />;
-  if (!isRecordId(id) || (error instanceof ApiError && error.status === 404)) return <MissingRecord what="deal" to="/deals" label="Back to deals" />;
+  if (!isRecordId(id) || (error instanceof ApiError && error.status === 404))
+    return <MissingRecord what="deal" to="/deals" label="Back to deals" />;
   if (error || !deal) return <LoadError error={error} />;
-
-  const late = isLate(deal, todayIso());
-
-  function changeStage(stage: Stage, lostReason?: string | null) {
-    if (!deal || stage === deal.stage) return;
-    move.move(
-      { id: deal.id, stage, index: END_OF_COLUMN, lost_reason: lostReason ?? null },
-      { onSuccess: () => toast.success(`Moved to ${STAGE_STYLE[stage].label}`) },
-    );
-  }
 
   return (
     <>
@@ -77,58 +154,22 @@ export function DealPage() {
             <Button variant="quiet" onClick={() => actions.editDeal(deal)}>
               Edit
             </Button>
-            <Button variant="quiet" onClick={() => actions.deleteDeal(deal, () => navigate("/deals"))}>
+            <Button
+              variant="quiet"
+              onClick={() => actions.deleteDeal(deal, () => navigate("/deals"))}
+            >
               Delete
             </Button>
-            <Button onClick={() => actions.logActivity({ deal_id: deal.id, contact_id: deal.contact_id })}>Log activity</Button>
+            <Button
+              onClick={() => actions.logActivity({ deal_id: deal.id, contact_id: deal.contact_id })}
+            >
+              Log activity
+            </Button>
           </>
         }
       />
-      <div className={p.stageSelect} role="radiogroup" aria-label="Stage">
-        {STAGES.map((stage) => (
-          <button
-            key={stage}
-            type="button"
-            role="radio"
-            aria-checked={deal.stage === stage}
-            className={p.stageOption}
-            style={deal.stage === stage ? { background: STAGE_STYLE[stage].pale, color: STAGE_STYLE[stage].ink } : undefined}
-            disabled={move.isPending}
-            onClick={() => {
-              // Already at this stage: nothing to change. Edit changes a lost reason.
-              if (stage === deal.stage) return;
-              if (stage === "lost") setAskReason(true);
-              else changeStage(stage);
-            }}
-          >
-            <span className={p.stageDot} style={{ background: STAGE_STYLE[stage].color }} aria-hidden />
-            {STAGE_STYLE[stage].label}
-          </button>
-        ))}
-      </div>
-      <div className={p.figures}>
-        <div className={p.figure}>
-          <div className={p.figureLabel}>Value</div>
-          <div className={p.figureValue}>{money(deal.value)}</div>
-        </div>
-        <div className={p.figure}>
-          <div className={p.figureLabel}>Probability of close</div>
-          <div className={p.figureValue}>{percent(deal.probability)}</div>
-        </div>
-        <div className={p.figure}>
-          <div className={p.figureLabel}>Expected revenue</div>
-          <div className={p.figureValue}>{money(expectedRevenue(deal))}</div>
-        </div>
-        <div className={p.figure}>
-          <div className={p.figureLabel}>
-            {deal.stage === "won" || deal.stage === "lost" ? "Close date" : "Expected close date"}
-          </div>
-          <div className={p.figureValue}>
-            <span className={late ? p.lateDate : undefined}>{formatDate(deal.close_date)}</span>
-            {late && <LateBadge />}
-          </div>
-        </div>
-      </div>
+      <StagePicker deal={deal} />
+      <DealFigures deal={deal} />
       {deal.stage === "lost" && (
         <Panel title="Lost reason">
           <p className={p.notes}>{deal.lost_reason || "No reason given."}</p>
@@ -138,7 +179,11 @@ export function DealPage() {
         <Panel
           title="Timeline"
           actions={
-            <Button size="small" variant="quiet" onClick={() => actions.logActivity({ deal_id: deal.id, contact_id: deal.contact_id })}>
+            <Button
+              size="small"
+              variant="quiet"
+              onClick={() => actions.logActivity({ deal_id: deal.id, contact_id: deal.contact_id })}
+            >
               Log activity
             </Button>
           }
@@ -146,15 +191,6 @@ export function DealPage() {
           <Timeline activities={deal.timeline} context="deal" />
         </Panel>
       </div>
-      {askReason && (
-        <LostReasonDialog
-          dealName={deal.name}
-          onDone={(reason) => {
-            setAskReason(false);
-            changeStage("lost", reason);
-          }}
-        />
-      )}
     </>
   );
 }

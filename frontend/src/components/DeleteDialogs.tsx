@@ -31,7 +31,11 @@ function ImpactError({ error }: { error: unknown }) {
   );
 }
 
-export function DeleteOrganizationDialog({ organization, onClose, onDeleted }: Common & { organization: Pick<Organization, "id" | "name"> }) {
+export function DeleteOrganizationDialog({
+  organization,
+  onClose,
+  onDeleted,
+}: Common & { organization: Pick<Organization, "id" | "name"> }) {
   const impact = useQuery({
     queryKey: ["organizations", organization.id, "delete-impact"],
     queryFn: () => fetchOrganizationImpact(organization.id),
@@ -40,7 +44,11 @@ export function DeleteOrganizationDialog({ organization, onClose, onDeleted }: C
   const remove = useDeleteOrganization();
   const counts = impact.data;
   const parts = counts
-    ? [plural(counts.contacts, "contact"), plural(counts.deals, "deal"), plural(counts.activities, "activity", "activities")]
+    ? [
+        plural(counts.contacts, "contact"),
+        plural(counts.deals, "deal"),
+        plural(counts.activities, "activity", "activities"),
+      ]
     : [];
   const nothing = counts && counts.contacts + counts.deals + counts.activities === 0;
 
@@ -52,7 +60,9 @@ export function DeleteOrganizationDialog({ organization, onClose, onDeleted }: C
       confirmLabel="Delete organization"
       busy={remove.isPending}
       disabled={!counts}
-      onConfirm={() => remove.mutate(organization.id, doneHandlers(onClose, onDeleted, "Organization"))}
+      onConfirm={() =>
+        remove.mutate(organization.id, doneHandlers(onClose, onDeleted, "Organization"))
+      }
     >
       {impact.error && !counts ? (
         <ImpactError error={impact.error} />
@@ -81,7 +91,11 @@ function doneHandlers(onClose: () => void, onDeleted: (() => void) | undefined, 
   };
 }
 
-export function DeleteContactDialog({ contact, onClose, onDeleted }: Common & { contact: Pick<Contact, "id" | "name"> }) {
+export function DeleteContactDialog({
+  contact,
+  onClose,
+  onDeleted,
+}: Common & { contact: Pick<Contact, "id" | "name"> }) {
   const impact = useQuery({
     queryKey: ["contacts", contact.id, "delete-impact"],
     queryFn: () => fetchContactImpact(contact.id),
@@ -134,7 +148,11 @@ export function DeleteContactDialog({ contact, onClose, onDeleted }: Common & { 
   );
 }
 
-export function DeleteDealDialog({ deal, onClose, onDeleted }: Common & { deal: Pick<Deal, "id" | "name"> }) {
+export function DeleteDealDialog({
+  deal,
+  onClose,
+  onDeleted,
+}: Common & { deal: Pick<Deal, "id" | "name"> }) {
   const remove = useDeleteDeal();
   return (
     <ConfirmDialog
@@ -146,14 +164,18 @@ export function DeleteDealDialog({ deal, onClose, onDeleted }: Common & { deal: 
       onConfirm={() => remove.mutate(deal.id, doneHandlers(onClose, onDeleted, "Deal"))}
     >
       <p>
-        This also deletes its stage changes and the activities linked only to it. Activities also linked to a contact stay on
-        that contact's timeline.
+        This also deletes its stage changes and the activities linked only to it. Activities also
+        linked to a contact stay on that contact's timeline.
       </p>
     </ConfirmDialog>
   );
 }
 
-export function DeleteActivityDialog({ activity, onClose, onDeleted }: Common & { activity: Activity }) {
+export function DeleteActivityDialog({
+  activity,
+  onClose,
+  onDeleted,
+}: Common & { activity: Activity }) {
   const remove = useDeleteActivity();
   const label = TYPE_STYLE[activity.type].label.toLowerCase();
   return (
@@ -163,10 +185,14 @@ export function DeleteActivityDialog({ activity, onClose, onDeleted }: Common & 
       title={`Delete this ${label}?`}
       confirmLabel={`Delete ${label}`}
       busy={remove.isPending}
-      onConfirm={() => remove.mutate(activity.id, doneHandlers(onClose, onDeleted, TYPE_STYLE[activity.type].label))}
+      onConfirm={() =>
+        remove.mutate(
+          activity.id,
+          doneHandlers(onClose, onDeleted, TYPE_STYLE[activity.type].label),
+        )
+      }
     >
       <p>"{activity.description}" will be removed from every timeline it shows on.</p>
     </ConfirmDialog>
   );
 }
-

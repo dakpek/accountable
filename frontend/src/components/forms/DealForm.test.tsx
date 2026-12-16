@@ -6,7 +6,12 @@ import { contact, org, renderWith } from "../../test/render";
 import { DealForm } from "./DealForm";
 
 const organizations = [org(1, "Kestrel Capital"), org(2, "Ferrous Works"), org(3, "Harbor Retail")];
-const contacts = [contact(10, "Priya Raman", 1), contact(11, "Marcus Ohene", 1), contact(20, "Dana Whitfield", 2), contact(30, "Free Lancer", null)];
+const contacts = [
+  contact(10, "Priya Raman", 1),
+  contact(11, "Marcus Ohene", 1),
+  contact(20, "Dana Whitfield", 2),
+  contact(30, "Free Lancer", null),
+];
 
 const existing: Deal = {
   id: 5,
@@ -25,8 +30,11 @@ const existing: Deal = {
 
 function setup(props: Partial<Parameters<typeof DealForm>[0]> = {}) {
   // Saves echo the body back; the refetches that follow get empty lists.
-  const fetchMock = vi.fn(async (_url: string, init?: RequestInit) =>
-    new Response(init?.method && init.method !== "GET" ? (init.body as string) : "[]", { status: 200 }),
+  const fetchMock = vi.fn(
+    async (_url: string, init?: RequestInit) =>
+      new Response(init?.method && init.method !== "GET" ? (init.body as string) : "[]", {
+        status: 200,
+      }),
   );
   vi.stubGlobal("fetch", fetchMock);
   renderWith(<DealForm onClose={() => {}} {...props} />, { organizations, contacts });
@@ -44,7 +52,9 @@ it("offers only contacts at the chosen organization", async () => {
   const { user } = setup({ deal: existing });
   await user.click(screen.getByRole("combobox", { name: "Main contact" }));
   const list = screen.getByRole("listbox");
-  const options = within(list).getAllByRole("option").map((o) => o.textContent?.trim());
+  const options = within(list)
+    .getAllByRole("option")
+    .map((o) => o.textContent?.trim());
   expect(options).toEqual(["No main contact", "Priya Raman", "Marcus Ohene"]);
 });
 
@@ -59,7 +69,9 @@ it("warns and clears the contact when the organization changes", async () => {
   await user.click(screen.getByRole("combobox", { name: /Organization/ }));
   await user.click(screen.getByRole("option", { name: "Ferrous Works" }));
   expect(screen.getByRole("status")).toHaveTextContent("Priya Raman doesn't work at Ferrous Works");
-  expect(screen.getByRole("combobox", { name: "Main contact" })).toHaveTextContent("No main contact");
+  expect(screen.getByRole("combobox", { name: "Main contact" })).toHaveTextContent(
+    "No main contact",
+  );
   await user.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalled());
   expect(sentBody(fetchMock)).toMatchObject({ organization_id: 2, contact_id: null });
@@ -102,7 +114,11 @@ it("lets the probability follow the stage until it is typed", async () => {
   expect(probability).toHaveValue("75");
   await user.click(screen.getByRole("button", { name: "Save" }));
   await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-  expect(sentBody(fetchMock)).toMatchObject({ stage: "qualified", probability: 75, probability_edited: true });
+  expect(sentBody(fetchMock)).toMatchObject({
+    stage: "qualified",
+    probability: 75,
+    probability_edited: true,
+  });
 });
 
 it("starts a new deal at the column's stage with its probability", () => {
@@ -115,7 +131,9 @@ it("shows plain errors under the fields", async () => {
   const { user } = setup();
   await user.click(screen.getByRole("button", { name: "Save" }));
   expect(await screen.findByText("Enter a name")).toBeInTheDocument();
-  expect(screen.getAllByRole("alert").map((a) => a.textContent)).toContain("Choose an organization");
+  expect(screen.getAllByRole("alert").map((a) => a.textContent)).toContain(
+    "Choose an organization",
+  );
   expect(screen.getByText("Enter a value in whole dollars, 0 or more")).toBeInTheDocument();
 });
 
@@ -143,4 +161,23 @@ it("restores a probability set by hand when the stage is changed back", async ()
   await user.selectOptions(screen.getByLabelText(/Stage/), "won");
   await user.selectOptions(screen.getByLabelText(/Stage/), "proposal");
   expect(screen.getByLabelText("Probability of close")).toHaveValue("77");
+});
+
+it("starts on the name, without selecting it", () => {
+  setup({ deal: existing });
+  const name = screen.getByLabelText<HTMLInputElement>(/Name/);
+  expect(name).toHaveFocus();
+  expect(name.selectionStart).toBe(name.selectionEnd);
+});
+
+it("drops the cleared-contact warning once another contact is chosen", async () => {
+  const { user, fetchMock } = setup({ deal: existing });
+  await user.click(screen.getByRole("combobox", { name: /Organization/ }));
+  await user.click(screen.getByRole("option", { name: "Ferrous Works" }));
+  await user.click(screen.getByRole("combobox", { name: "Main contact" }));
+  await user.click(screen.getByRole("option", { name: "Dana Whitfield" }));
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  expect(sentBody(fetchMock)).toMatchObject({ organization_id: 2, contact_id: 20 });
 });

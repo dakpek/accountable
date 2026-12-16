@@ -27,7 +27,12 @@ def test_validation(data, message):
 
 def test_create_defaults_to_now(build):
     a = build.activity(contact=build.contact(), type="call")
-    assert (a["type"], a["occurred_at"], a["done"], a["follow_up_date"]) == ("call", NOW, False, None)
+    assert (a["type"], a["occurred_at"], a["done"], a["follow_up_date"]) == (
+        "call",
+        NOW,
+        False,
+        None,
+    )
 
 
 def test_unknown_links(conn):
@@ -39,9 +44,20 @@ def test_update_and_delete(conn, build):
     contact = build.contact()
     a = build.activity(contact=contact)
     changed = svc.update_activity(
-        conn, a["id"], ActivityIn(type="email", description="Sent pricing", contact_id=contact["id"], follow_up_date="2026-12-20")
+        conn,
+        a["id"],
+        ActivityIn(
+            type="email",
+            description="Sent pricing",
+            contact_id=contact["id"],
+            follow_up_date="2026-12-20",
+        ),
     )
-    assert (changed["type"], changed["description"], changed["follow_up_date"]) == ("email", "Sent pricing", date(2026, 12, 20))
+    assert (changed["type"], changed["description"], changed["follow_up_date"]) == (
+        "email",
+        "Sent pricing",
+        date(2026, 12, 20),
+    )
     svc.delete_activity(conn, a["id"])
     assert svc.list_activities(conn) == []
 
@@ -51,7 +67,9 @@ def test_stage_changes_are_read_only(conn, build):
     entry = svc.deal_timeline(conn, deal["id"])[0]
     assert entry["type"] == "stage_change"
     with pytest.raises(Conflict):
-        svc.update_activity(conn, entry["id"], ActivityIn(type="note", description="x", deal_id=deal["id"]))
+        svc.update_activity(
+            conn, entry["id"], ActivityIn(type="note", description="x", deal_id=deal["id"])
+        )
     with pytest.raises(Conflict):
         svc.delete_activity(conn, entry["id"])
 
@@ -69,7 +87,9 @@ def test_mark_done_and_not_done(conn, build):
 def test_removing_follow_up_clears_done(conn, build):
     contact = build.contact()
     a = build.activity(contact=contact, follow_up_date="2026-12-18", done=True)
-    changed = svc.update_activity(conn, a["id"], ActivityIn(type="note", description="x", contact_id=contact["id"]))
+    changed = svc.update_activity(
+        conn, a["id"], ActivityIn(type="note", description="x", contact_id=contact["id"])
+    )
     assert changed["done"] is False
 
 
@@ -77,12 +97,19 @@ def test_timelines_newest_first(conn, build):
     org = build.org()
     contact = build.contact(org, name="Priya")
     deal = build.deal(org, contact, name="Portal")
-    build.activity(contact=contact, deal=deal, description="old", occurred_at=datetime(2026, 12, 1, 9))
+    build.activity(
+        contact=contact, deal=deal, description="old", occurred_at=datetime(2026, 12, 1, 9)
+    )
     build.activity(contact=contact, description="new", occurred_at=datetime(2026, 12, 14, 9))
     build.activity(deal=deal, description="mid", occurred_at=datetime(2026, 12, 10, 9))
     deals.move_deal(conn, deal["id"], DealMove(stage="qualified", index=0))
     assert [a["description"] for a in svc.contact_timeline(conn, contact["id"])] == ["new", "old"]
     deal_line = svc.deal_timeline(conn, deal["id"])
     # Stage entries happen "now" (15 Dec), so they come first, newest id first.
-    assert [a["description"] for a in deal_line] == ["Moved from New to Qualified", "Added at New", "mid", "old"]
+    assert [a["description"] for a in deal_line] == [
+        "Moved from New to Qualified",
+        "Added at New",
+        "mid",
+        "old",
+    ]
     assert deal_line[-1]["contact_name"] == "Priya"

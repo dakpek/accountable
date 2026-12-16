@@ -3,7 +3,7 @@
 from sqlalchemy import Connection, and_, delete, func, insert, select, update
 
 from accountable import clock
-from accountable.db import activities, contacts, deals, organizations
+from accountable.db import activities, contacts, deals, inserted_id, organizations
 from accountable.errors import Conflict, Invalid
 from accountable.schemas import ContactIn
 from accountable.services.queries import (
@@ -25,12 +25,19 @@ def list_contacts(conn: Connection) -> list[dict]:
 def get_contact(conn: Connection, contact_id: int) -> dict:
     contact = get_contact_row(conn, contact_id)
     contact["organization"] = (
-        get_organization_row(conn, contact["organization_id"]) if contact["organization_id"] else None
+        get_organization_row(conn, contact["organization_id"])
+        if contact["organization_id"]
+        else None
     )
     contact["deals"] = rows(
-        conn, deal_select().where(deals.c.contact_id == contact_id).order_by(stage_order(), deals.c.close_date)
+        conn,
+        deal_select()
+        .where(deals.c.contact_id == contact_id)
+        .order_by(stage_order(), deals.c.close_date),
     )
-    contact["timeline"] = rows(conn, newest_first(activity_select().where(activities.c.contact_id == contact_id)))
+    contact["timeline"] = rows(
+        conn, newest_first(activity_select().where(activities.c.contact_id == contact_id))
+    )
     return contact
 
 
@@ -54,9 +61,9 @@ def _names(refs: list[dict]) -> str:
 def create_contact(conn: Connection, data: ContactIn) -> dict:
     _check_organization(conn, data.organization_id)
     now = clock.now()
-    new_id = conn.execute(
-        insert(contacts).values(**data.model_dump(), created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+    new_id = inserted_id(
+        conn.execute(insert(contacts).values(**data.model_dump(), created_at=now, updated_at=now))
+    )
     return get_contact_row(conn, new_id)
 
 
@@ -80,7 +87,9 @@ def update_contact(conn: Connection, contact_id: int, data: ContactIn) -> dict:
                 blocking_deals=blocking,
             )
     conn.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(**data.model_dump(), updated_at=clock.now())
+        update(contacts)
+        .where(contacts.c.id == contact_id)
+        .values(**data.model_dump(), updated_at=clock.now())
     )
     return get_contact_row(conn, contact_id)
 
@@ -89,7 +98,9 @@ def delete_impact(conn: Connection, contact_id: int) -> dict:
     get_contact_row(conn, contact_id)
     blocking = _deal_refs(conn, deals.c.contact_id == contact_id)
     count = conn.scalar(
-        select(func.count()).where(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None))
+        select(func.count()).where(
+            activities.c.contact_id == contact_id, activities.c.deal_id.is_(None)
+        )
     )
     return {"blocking_deals": blocking, "activities": count}
 
@@ -103,6 +114,12 @@ def delete_contact(conn: Connection, contact_id: int) -> None:
             "Give those deals another contact first.",
             blocking_deals=blocking,
         )
-    conn.execute(delete(activities).where(activities.c.contact_id == contact_id, activities.c.deal_id.is_(None)))
-    conn.execute(update(activities).where(activities.c.contact_id == contact_id).values(contact_id=None))
+    conn.execute(
+        delete(activities).where(
+            activities.c.contact_id == contact_id, activities.c.deal_id.is_(None)
+        )
+    )
+    conn.execute(
+        update(activities).where(activities.c.contact_id == contact_id).values(contact_id=None)
+    )
     conn.execute(delete(contacts).where(contacts.c.id == contact_id))

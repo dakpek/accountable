@@ -73,10 +73,15 @@ export function ContactPage() {
             <Button variant="quiet" onClick={() => actions.editContact(contact)}>
               Edit
             </Button>
-            <Button variant="quiet" onClick={() => actions.deleteContact(contact, () => navigate("/contacts"))}>
+            <Button
+              variant="quiet"
+              onClick={() => actions.deleteContact(contact, () => navigate("/contacts"))}
+            >
               Delete
             </Button>
-            <Button onClick={() => actions.logActivity({ contact_id: contact.id })}>Log activity</Button>
+            <Button onClick={() => actions.logActivity({ contact_id: contact.id })}>
+              Log activity
+            </Button>
           </>
         }
       />
@@ -95,7 +100,10 @@ export function ContactPage() {
                         {d.name}
                       </Link>
                       <div className={`${p.itemSub} ${p.mono}`}>
-                        {money(d.value)} · <span className={late ? p.lateDate : undefined}>{formatDate(d.close_date)}</span>
+                        {money(d.value)} ·{" "}
+                        <span className={late ? p.lateDate : undefined}>
+                          {formatDate(d.close_date)}
+                        </span>
                       </div>
                     </div>
                     <div className={p.itemRight}>
@@ -111,7 +119,11 @@ export function ContactPage() {
         <Panel
           title="Timeline"
           actions={
-            <Button size="small" variant="quiet" onClick={() => actions.logActivity({ contact_id: contact.id })}>
+            <Button
+              size="small"
+              variant="quiet"
+              onClick={() => actions.logActivity({ contact_id: contact.id })}
+            >
               Log activity
             </Button>
           }

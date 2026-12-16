@@ -51,7 +51,10 @@ function names() {
 it("sorts by name by default, ignoring case", () => {
   setup();
   expect(names()).toEqual(["analytics rollout", "Fleet tracking", "Patient portal"]);
-  expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute("aria-sort", "ascending");
+  expect(screen.getByRole("columnheader", { name: /Name/ })).toHaveAttribute(
+    "aria-sort",
+    "ascending",
+  );
 });
 
 it("sorts by a column and reverses on a second click, with an arrow", async () => {

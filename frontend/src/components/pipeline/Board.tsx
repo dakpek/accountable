@@ -17,7 +17,6 @@ import {
   type DragStartEvent,
   type UniqueIdentifier,
 } from "@dnd-kit/core";
-import { arrayMove } from "@dnd-kit/sortable";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { errorMessage } from "../../api/client";
@@ -25,8 +24,9 @@ import { useMoveDeal } from "../../api/deals";
 import { todayIso } from "../../lib/dates";
 import { groupByStage } from "../../lib/pipeline";
 import { STAGE_STYLE, STAGES } from "../../lib/stages";
-import type { Deal, Stage } from "../../lib/types";
+import type { Deal } from "../../lib/types";
 import { useActions } from "../Actions";
+import { containerOf, dropTarget, idsOf, isStage, moveOver, type Items } from "./boardItems";
 import { CardBody } from "./Card";
 import { Column } from "./Column";
 import { LostReasonDialog } from "./LostReasonDialog";
@@ -39,17 +39,6 @@ const KEYBOARD_CODES = {
   cancel: [KeyboardCode.Esc],
   end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
 };
-
-type Items = Record<Stage, number[]>;
-
-function idsOf(deals: Deal[]): Items {
-  const board = groupByStage(deals);
-  return Object.fromEntries(STAGES.map((st) => [st, board[st].map((d) => d.id)])) as Items;
-}
-
-function isStage(id: UniqueIdentifier): id is Stage {
-  return typeof id === "string" && (STAGES as string[]).includes(id);
-}
 
 /** Six columns of cards: drag to change a deal's stage or its place (R30 to R36). */
 export function Board({ deals }: { deals: Deal[] }) {
@@ -86,12 +75,18 @@ export function Board({ deals }: { deals: Deal[] }) {
     (args) => {
       const columns = args.droppableContainers.filter((c) => isStage(c.id));
       const byPointer = pointerWithin({ ...args, droppableContainers: columns });
-      const hits = byPointer.length > 0 ? byPointer : rectIntersection({ ...args, droppableContainers: columns });
+      const hits =
+        byPointer.length > 0
+          ? byPointer
+          : rectIntersection({ ...args, droppableContainers: columns });
       const stage = getFirstCollision(hits, "id");
       if (stage != null && isStage(stage)) {
         const inColumn = items[stage];
         const cards = args.droppableContainers.filter((c) => inColumn.includes(Number(c.id)));
-        const overId = cards.length > 0 ? (closestCenter({ ...args, droppableContainers: cards })[0]?.id ?? stage) : stage;
+        const overId =
+          cards.length > 0
+            ? (closestCenter({ ...args, droppableContainers: cards })[0]?.id ?? stage)
+            : stage;
         lastOverId.current = overId;
         return [{ id: overId }];
       }
@@ -103,13 +98,11 @@ export function Board({ deals }: { deals: Deal[] }) {
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: boardKeyboardCoordinates, keyboardCodes: KEYBOARD_CODES }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: boardKeyboardCoordinates,
+      keyboardCodes: KEYBOARD_CODES,
+    }),
   );
-
-  function containerOf(id: UniqueIdentifier, current: Items = items): Stage | undefined {
-    if (isStage(id)) return id;
-    return STAGES.find((st) => current[st].includes(Number(id)));
-  }
 
   function onDragStart({ active }: DragStartEvent) {
     setActiveId(Number(active.id));
@@ -121,24 +114,9 @@ export function Board({ deals }: { deals: Deal[] }) {
     if (!over) return;
     setDragItems((current) => {
       if (!current) return current;
-      const from = containerOf(active.id, current);
-      const to = containerOf(over.id, current);
-      if (!from || !to || from === to) return current;
-      movedToNewColumn.current = true;
-      const id = Number(active.id);
-      const target = current[to];
-      let index = target.length;
-      if (!isStage(over.id)) {
-        const overIndex = target.indexOf(Number(over.id));
-        const translated = active.rect.current.translated;
-        const below = translated && translated.top > over.rect.top + over.rect.height / 2;
-        index = overIndex >= 0 ? overIndex + (below ? 1 : 0) : target.length;
-      }
-      return {
-        ...current,
-        [from]: current[from].filter((x) => x !== id),
-        [to]: [...target.slice(0, index), id, ...target.slice(index)],
-      };
+      const next = moveOver(current, Number(active.id), over, active.rect.current.translated);
+      if (next !== current) movedToNewColumn.current = true;
+      return next;
     });
   }
 
@@ -149,19 +127,9 @@ export function Board({ deals }: { deals: Deal[] }) {
     setDragItems(null);
     const deal = byId.get(id);
     if (!over || !current || !deal) return;
-    const stage = containerOf(over.id, current);
-    if (!stage) return;
-    let column = current[stage];
-    if (!column.includes(id)) {
-      // Dropped in another column before a drag-over event put it there.
-      const at = isStage(over.id) ? column.length : column.indexOf(Number(over.id));
-      column = [...column.slice(0, at < 0 ? column.length : at), id, ...column.slice(at < 0 ? column.length : at)];
-    } else if (!isStage(over.id)) {
-      const from = column.indexOf(id);
-      const to = column.indexOf(Number(over.id));
-      if (from >= 0 && to >= 0 && from !== to) column = arrayMove(column, from, to);
-    }
-    const index = Math.max(0, column.indexOf(id));
+    const target = dropTarget(current, id, over.id);
+    if (!target) return;
+    const { stage, index } = target;
     if (stage === deal.stage && index === saved[stage].findIndex((d) => d.id === id)) return;
     move({ id, stage, index });
     if (stage === "lost" && deal.stage !== "lost") setAskLost(deal);
@@ -177,11 +145,16 @@ export function Board({ deals }: { deals: Deal[] }) {
   }
 
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${byId.get(Number(active.id))?.name}. Use the arrow keys to move it, Space to drop it.`,
+    onDragStart: ({ active }) =>
+      `Picked up ${byId.get(Number(active.id))?.name}. Use the arrow keys to move it, Space to drop it.`,
     onDragOver: ({ active, over }) =>
-      over ? `${byId.get(Number(active.id))?.name} is over ${STAGE_STYLE[containerOf(over.id) ?? "new"].label}.` : undefined,
+      over
+        ? `${byId.get(Number(active.id))?.name} is over ${STAGE_STYLE[containerOf(over.id, items) ?? "new"].label}.`
+        : undefined,
     onDragEnd: ({ active, over }) =>
-      over ? `Dropped ${byId.get(Number(active.id))?.name} in ${STAGE_STYLE[containerOf(over.id) ?? "new"].label}.` : "Move cancelled.",
+      over
+        ? `Dropped ${byId.get(Number(active.id))?.name} in ${STAGE_STYLE[containerOf(over.id, items) ?? "new"].label}.`
+        : "Move cancelled.",
     onDragCancel: () => "Move cancelled.",
   };
 
@@ -202,7 +175,8 @@ export function Board({ deals }: { deals: Deal[] }) {
         accessibility={{
           announcements,
           screenReaderInstructions: {
-            draggable: "To move a deal, press Space to pick it up, use the arrow keys to move it, and press Space again to drop it. Press Escape to cancel. Press Enter to open it.",
+            draggable:
+              "To move a deal, press Space to pick it up, use the arrow keys to move it, and press Space again to drop it. Press Escape to cancel. Press Enter to open it.",
           },
         }}
       >
@@ -218,7 +192,9 @@ export function Board({ deals }: { deals: Deal[] }) {
             />
           ))}
         </div>
-        <DragOverlay>{active ? <CardBody deal={active} today={today} dragging /> : null}</DragOverlay>
+        <DragOverlay>
+          {active ? <CardBody deal={active} today={today} dragging /> : null}
+        </DragOverlay>
       </DndContext>
       {askLost && <LostReasonDialog dealName={askLost.name} onDone={saveLostReason} />}
     </div>

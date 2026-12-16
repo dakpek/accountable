@@ -1,6 +1,7 @@
 """Every test gets its own database file, a frozen "today" and small data builders."""
 
 from datetime import date, datetime
+from typing import Any
 
 import pytest
 
@@ -49,15 +50,18 @@ class Build:
         return self.n
 
     def org(self, **kw) -> dict:
-        data = {"name": f"Org {self._next()}", "industry": "Software"} | kw
+        data: dict[str, Any] = {"name": f"Org {self._next()}", "industry": "Software"} | kw
         return organizations.create_organization(self.conn, OrganizationIn(**data))
 
     def contact(self, org=None, **kw) -> dict:
-        data = {"name": f"Contact {self._next()}", "organization_id": org["id"] if org else None} | kw
+        data: dict[str, Any] = {
+            "name": f"Contact {self._next()}",
+            "organization_id": org["id"] if org else None,
+        } | kw
         return contacts.create_contact(self.conn, ContactIn(**data))
 
     def deal(self, org, contact=None, **kw) -> dict:
-        data = {
+        data: dict[str, Any] = {
             "name": f"Deal {self._next()}",
             "organization_id": org["id"],
             "contact_id": contact["id"] if contact else None,
@@ -67,7 +71,7 @@ class Build:
         return deals.create_deal(self.conn, DealIn(**data))
 
     def activity(self, contact=None, deal=None, **kw) -> dict:
-        data = {
+        data: dict[str, Any] = {
             "type": "note",
             "description": f"Activity {self._next()}",
             "contact_id": contact["id"] if contact else None,
@@ -101,10 +105,15 @@ def api(client):
             return r.json()
 
         def org(self, **kw):
-            return self.post("/organizations", {"name": "Kestrel Capital", "industry": "Finance"} | kw)
+            return self.post(
+                "/organizations", {"name": "Kestrel Capital", "industry": "Finance"} | kw
+            )
 
         def contact(self, org=None, **kw):
-            return self.post("/contacts", {"name": "Priya Raman", "organization_id": org["id"] if org else None} | kw)
+            return self.post(
+                "/contacts",
+                {"name": "Priya Raman", "organization_id": org["id"] if org else None} | kw,
+            )
 
         def deal(self, org, contact=None, **kw):
             body = {
@@ -117,6 +126,8 @@ def api(client):
             return self.post("/deals", body | kw)
 
         def activity(self, **kw):
-            return self.post("/activities", {"type": "note", "description": "Spoke about pricing"} | kw)
+            return self.post(
+                "/activities", {"type": "note", "description": "Spoke about pricing"} | kw
+            )
 
     return Api()

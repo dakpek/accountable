@@ -13,7 +13,12 @@ export function PipelineBar({ stages }: { stages: Dashboard["pipeline"] }) {
 
   return (
     <Tooltip.Provider delayDuration={100}>
-      <button type="button" className={s.pipe} onClick={() => navigate("/pipeline")} aria-label="Pipeline by stage. Open the pipeline">
+      <button
+        type="button"
+        className={s.pipe}
+        onClick={() => navigate("/pipeline")}
+        aria-label="Pipeline by stage. Open the pipeline"
+      >
         <div className={s.pipeHead}>
           <span>
             <b>Pipeline by stage</b>
@@ -37,7 +42,8 @@ export function PipelineBar({ stages }: { stages: Dashboard["pipeline"] }) {
                   <Tooltip.Portal>
                     <Tooltip.Content className={s.tooltip} sideOffset={6}>
                       <b>
-                        {STAGE_STYLE[st.stage].label}, {st.count} {st.count === 1 ? "deal" : "deals"}
+                        {STAGE_STYLE[st.stage].label}, {st.count}{" "}
+                        {st.count === 1 ? "deal" : "deals"}
                       </b>
                       <span>{money(st.value)}</span>
                       <br />

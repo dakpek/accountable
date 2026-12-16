@@ -16,12 +16,21 @@ export function RowMenu({ items, label = "Actions" }: { items: MenuItem[]; label
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild>
-        <IconButton label={label} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        <IconButton
+          label={label}
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
           <MoreHorizontal />
         </IconButton>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className={s.menu} align="end" sideOffset={4} onClick={(e) => e.stopPropagation()}>
+        <DropdownMenu.Content
+          className={s.menu}
+          align="end"
+          sideOffset={4}
+          onClick={(e) => e.stopPropagation()}
+        >
           {items.map((item) => (
             <DropdownMenu.Item
               key={item.label}

@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 from sqlalchemy import select
@@ -29,7 +30,14 @@ def test_counts_near_targets(data):
 def test_coverage(data):
     assert len({o["industry"] for o in data["organizations"]}) >= 6
     assert {c["status"] for c in data["contacts"]} == {"lead", "qualified", "customer"}
-    assert {d["stage"] for d in data["deals"]} == {"new", "qualified", "proposal", "negotiation", "won", "lost"}
+    assert {d["stage"] for d in data["deals"]} == {
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    }
     assert {a["type"] for a in data["activities"]} == {"note", "call", "email", "stage_change"}
     assert any(c["organization_id"] is None for c in data["contacts"])
 
@@ -77,7 +85,7 @@ def test_every_history_ends_at_the_deal_stage(data):
         entries = sorted(history[deal["id"]], key=lambda a: a["occurred_at"])
         assert entries[0]["from_stage"] is None and entries[0]["to_stage"] == "new"
         assert entries[-1]["to_stage"] == deal["stage"]
-        for before, after in zip(entries, entries[1:]):
+        for before, after in pairwise(entries):
             assert after["from_stage"] == before["to_stage"]
         if deal["stage"] == "lost":
             assert entries[-2]["to_stage"] in FUNNEL_STAGES
@@ -115,7 +123,9 @@ def test_loads_into_the_database(conn):
     assert counts["organizations"] == 15
     positions = conn.execute(select(db.deals.c.stage, db.deals.c.position)).all()
     for stage in {p.stage for p in positions}:
-        assert sorted(p.position for p in positions if p.stage == stage) == list(range(sum(p.stage == stage for p in positions)))
+        assert sorted(p.position for p in positions if p.stage == stage) == list(
+            range(sum(p.stage == stage for p in positions))
+        )
 
 
 def test_no_work_on_a_closed_deal_after_it_closed(data):

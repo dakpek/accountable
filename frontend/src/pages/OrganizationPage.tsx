@@ -53,7 +53,10 @@ export function OrganizationPage() {
             <Button variant="quiet" onClick={() => actions.editOrganization(org)}>
               Edit
             </Button>
-            <Button variant="quiet" onClick={() => actions.deleteOrganization(org, () => navigate("/organizations"))}>
+            <Button
+              variant="quiet"
+              onClick={() => actions.deleteOrganization(org, () => navigate("/organizations"))}
+            >
               Delete
             </Button>
           </>
@@ -82,7 +85,11 @@ export function OrganizationPage() {
         <Panel
           title="Contacts"
           actions={
-            <Button size="small" variant="quiet" onClick={() => actions.newContact({ organization_id: org.id })}>
+            <Button
+              size="small"
+              variant="quiet"
+              onClick={() => actions.newContact({ organization_id: org.id })}
+            >
               New contact
             </Button>
           }
@@ -108,7 +115,11 @@ export function OrganizationPage() {
         <Panel
           title="Deals"
           actions={
-            <Button size="small" variant="quiet" onClick={() => actions.newDeal({ organization_id: org.id })}>
+            <Button
+              size="small"
+              variant="quiet"
+              onClick={() => actions.newDeal({ organization_id: org.id })}
+            >
               New deal
             </Button>
           }
@@ -126,7 +137,9 @@ export function OrganizationPage() {
                         {d.name}
                       </Link>
                       <div className={`${p.itemSub} ${p.mono}`}>
-                        <span className={late ? p.lateDate : undefined}>{formatDate(d.close_date)}</span>
+                        <span className={late ? p.lateDate : undefined}>
+                          {formatDate(d.close_date)}
+                        </span>
                       </div>
                     </div>
                     <div className={p.itemRight}>

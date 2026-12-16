@@ -104,7 +104,14 @@ export interface Dashboard {
     last_month_label: string;
     late_deals: number;
   };
-  months: { month: string; label: string; revenue: number; won: number; lost: number; current: boolean }[];
+  months: {
+    month: string;
+    label: string;
+    revenue: number;
+    won: number;
+    lost: number;
+    current: boolean;
+  }[];
   funnel: { stage: Stage; value: number; count: number }[];
   pipeline: { stage: Stage; count: number; value: number; expected_revenue: number }[];
   follow_ups: { overdue: Activity[]; today: Activity[]; upcoming: Activity[] };

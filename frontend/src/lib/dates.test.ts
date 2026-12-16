@@ -1,4 +1,14 @@
-import { isComingUp, isDueToday, isLate, isOverdue, parseLocalDate, todayIso } from "./dates";
+import {
+  isComingUp,
+  isDueToday,
+  isLate,
+  isOverdue,
+  parseLocalDate,
+  parseLocalDateTime,
+  toLocalInput,
+  toLocalSeconds,
+  todayIso,
+} from "./dates";
 
 const today = "2026-12-15";
 
@@ -48,5 +58,18 @@ describe("local dates", () => {
   it("parses ISO dates as local midnight", () => {
     const d = parseLocalDate("2026-12-15");
     expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()]).toEqual([2026, 11, 15, 0]);
+  });
+});
+
+describe("local times", () => {
+  it("reads a time as local, with or without seconds or a zone", () => {
+    expect(parseLocalDateTime("2026-12-15T09:30:45.5")).toEqual(new Date(2026, 11, 15, 9, 30, 45));
+    expect(parseLocalDateTime("2026-12-15T09:30Z")).toEqual(new Date(2026, 11, 15, 9, 30));
+    expect(parseLocalDateTime("2026-12-15")).toEqual(new Date(2026, 11, 15));
+  });
+  it("writes times for the form and for the server", () => {
+    const d = new Date(2026, 11, 15, 9, 5, 7);
+    expect(toLocalInput(d)).toBe("2026-12-15T09:05");
+    expect(toLocalSeconds(d)).toBe("2026-12-15T09:05:07");
   });
 });

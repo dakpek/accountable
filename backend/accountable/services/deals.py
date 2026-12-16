@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from sqlalchemy import Connection, delete, insert, select, update
 
 from accountable import clock
-from accountable.db import activities, contacts, deals, organizations
+from accountable.db import activities, contacts, deals, inserted_id, organizations
 from accountable.errors import Invalid
 from accountable.schemas import DealIn, DealMove
 from accountable.services.queries import (
@@ -61,19 +61,21 @@ def renumber_stages(conn: Connection, stages: Iterable[str]) -> None:
 # Checks --------------------------------------------------------------------
 
 
-def _check_organization(conn: Connection, organization_id: int) -> None:
+def _check_organization(conn: Connection, organization_id: int | None) -> None:
     if conn.scalar(select(organizations.c.id).where(organizations.c.id == organization_id)) is None:
         raise Invalid("Choose an organization that exists")
 
 
 def _contact_org(conn: Connection, contact_id: int) -> int | None:
-    row = conn.execute(select(contacts.c.organization_id).where(contacts.c.id == contact_id)).first()
+    row = conn.execute(
+        select(contacts.c.organization_id).where(contacts.c.id == contact_id)
+    ).first()
     if row is None:
         raise Invalid("Choose a main contact who exists")
     return row[0]
 
 
-def _check_contact(conn: Connection, contact_id: int | None, organization_id: int) -> None:
+def _check_contact(conn: Connection, contact_id: int | None, organization_id: int | None) -> None:
     if contact_id is not None and _contact_org(conn, contact_id) != organization_id:
         raise Invalid("Choose a main contact who works at this deal's organization")
 
@@ -92,7 +94,9 @@ def _change_stage_values(new_stage: str) -> dict:
     return values
 
 
-def _record_stage_change(conn: Connection, deal_id: int, from_stage: str | None, to_stage: str) -> None:
+def _record_stage_change(
+    conn: Connection, deal_id: int, from_stage: str | None, to_stage: str
+) -> None:
     now = clock.now()
     conn.execute(
         insert(activities).values(
@@ -118,22 +122,26 @@ def create_deal(conn: Connection, data: DealIn) -> dict:
     _check_organization(conn, data.organization_id)
     _check_contact(conn, data.contact_id, data.organization_id)
     now = clock.now()
-    probability = data.probability if data.probability is not None else DEFAULT_PROBABILITY[data.stage]
-    new_id = conn.execute(
-        insert(deals).values(
-            name=data.name,
-            organization_id=data.organization_id,
-            contact_id=data.contact_id,
-            stage=data.stage,
-            value=data.value,
-            probability=probability,
-            close_date=data.close_date,
-            lost_reason=data.lost_reason if data.stage == "lost" else "",
-            position=len(column_ids(conn, data.stage)),
-            created_at=now,
-            updated_at=now,
+    probability = (
+        data.probability if data.probability is not None else DEFAULT_PROBABILITY[data.stage]
+    )
+    new_id = inserted_id(
+        conn.execute(
+            insert(deals).values(
+                name=data.name,
+                organization_id=data.organization_id,
+                contact_id=data.contact_id,
+                stage=data.stage,
+                value=data.value,
+                probability=probability,
+                close_date=data.close_date,
+                lost_reason=data.lost_reason if data.stage == "lost" else "",
+                position=len(column_ids(conn, data.stage)),
+                created_at=now,
+                updated_at=now,
+            )
         )
-    ).inserted_primary_key[0]
+    )
     _record_stage_change(conn, new_id, None, data.stage)
     return get_deal_row(conn, new_id)
 
@@ -183,7 +191,9 @@ def update_deal(conn: Connection, deal_id: int, data: DealIn) -> dict:
         values.update(stage_values)
         values["position"] = len(column_ids(conn, data.stage, exclude=deal_id))
     else:
-        values["probability"] = data.probability if data.probability is not None else current["probability"]
+        values["probability"] = (
+            data.probability if data.probability is not None else current["probability"]
+        )
 
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     if stage_changed:
@@ -215,8 +225,9 @@ def move_deal(conn: Connection, deal_id: int, data: DealMove) -> dict:
 
 def delete_deal(conn: Connection, deal_id: int) -> None:
     current = get_deal_row(conn, deal_id)
-    conn.execute(delete(activities).where(activities.c.deal_id == deal_id, activities.c.contact_id.is_(None)))
+    conn.execute(
+        delete(activities).where(activities.c.deal_id == deal_id, activities.c.contact_id.is_(None))
+    )
     conn.execute(update(activities).where(activities.c.deal_id == deal_id).values(deal_id=None))
     conn.execute(delete(deals).where(deals.c.id == deal_id))
     renumber_stages(conn, [current["stage"]])
-

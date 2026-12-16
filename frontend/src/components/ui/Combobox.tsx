@@ -1,7 +1,7 @@
 import { Command } from "cmdk";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 import s from "./ui.module.css";
 
 export interface Option {
@@ -39,6 +39,7 @@ export function Combobox({
   disabled,
 }: ComboboxProps) {
   const [open, setOpen] = useState(false);
+  const popoverId = useId();
   const selected = options.find((o) => o.value === value);
 
   function choose(next: number | null) {
@@ -54,6 +55,7 @@ export function Combobox({
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls={open ? popoverId : undefined}
           aria-invalid={invalid || undefined}
           className={`${s.input} ${s.comboTrigger}`}
           data-placeholder={!selected}
@@ -63,13 +65,17 @@ export function Combobox({
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className={s.comboPopover} align="start" sideOffset={4}>
+        <Popover.Content id={popoverId} className={s.comboPopover} align="start" sideOffset={4}>
           <Command label={placeholder}>
-            <Command.Input className={s.comboInput} placeholder={searchPlaceholder} autoFocus />
+            <Command.Input className={s.comboInput} placeholder={searchPlaceholder} />
             <Command.List className={s.comboList}>
               <Command.Empty className={s.comboEmpty}>{emptyText}</Command.Empty>
               {allowClear && (
-                <Command.Item className={s.comboItem} value={`__none__ ${clearLabel}`} onSelect={() => choose(null)}>
+                <Command.Item
+                  className={s.comboItem}
+                  value={`__none__ ${clearLabel}`}
+                  onSelect={() => choose(null)}
+                >
                   <span>{clearLabel}</span>
                   {value === null && <Check size={14} aria-hidden />}
                 </Command.Item>

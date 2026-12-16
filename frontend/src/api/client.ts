@@ -28,7 +28,8 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const detail = typeof data?.detail === "string" ? data.detail : "Something went wrong. Try again.";
+    const detail =
+      typeof data?.detail === "string" ? data.detail : "Something went wrong. Try again.";
     throw new ApiError(detail, response.status, data ?? {});
   }
   return data as T;

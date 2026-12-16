@@ -1,7 +1,7 @@
 """Request and response models. Validation messages are plain English, shown as they are."""
 
 from datetime import date, datetime
-from typing import Any, Literal, Optional
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
@@ -34,9 +34,9 @@ class Input(BaseModel):
 
 class OrganizationIn(Input):
     name: str
-    website: Optional[str] = ""
-    industry: Optional[str] = ""
-    notes: Optional[str] = ""
+    website: str | None = ""
+    industry: str | None = ""
+    notes: str | None = ""
 
     @field_validator("name", mode="before")
     @classmethod
@@ -51,10 +51,10 @@ class OrganizationIn(Input):
 
 class ContactIn(Input):
     name: str
-    email: Optional[str] = ""
-    phone: Optional[str] = ""
-    job_title: Optional[str] = ""
-    organization_id: Optional[int] = None
+    email: str | None = ""
+    phone: str | None = ""
+    job_title: str | None = ""
+    organization_id: int | None = None
     status: Status = "lead"
 
     @field_validator("name", mode="before")
@@ -90,15 +90,15 @@ MAX_VALUE = 1_000_000_000_000
 
 class DealIn(Input):
     name: str
-    organization_id: Optional[int] = None
-    contact_id: Optional[int] = None
+    organization_id: int | None = None
+    contact_id: int | None = None
     stage: Stage = "new"
     value: int
-    probability: Optional[int] = None
-    probability_edited: Optional[bool] = None
-    close_date: Optional[date] = None
-    close_date_edited: Optional[bool] = None
-    lost_reason: Optional[str] = ""
+    probability: int | None = None
+    probability_edited: bool | None = None
+    close_date: date | None = None
+    close_date_edited: bool | None = None
+    lost_reason: str | None = ""
 
     @field_validator("name", mode="before")
     @classmethod
@@ -159,7 +159,7 @@ def _is_whole(v) -> bool:
 class DealMove(Input):
     stage: Stage
     index: int
-    lost_reason: Optional[str] = None
+    lost_reason: str | None = None
 
     @field_validator("index")
     @classmethod
@@ -171,11 +171,11 @@ class DealMove(Input):
 
 class ActivityIn(Input):
     type: ActivityType
-    contact_id: Optional[int] = None
-    deal_id: Optional[int] = None
+    contact_id: int | None = None
+    deal_id: int | None = None
     description: str
-    occurred_at: Optional[datetime] = None
-    follow_up_date: Optional[date] = None
+    occurred_at: datetime | None = None
+    follow_up_date: date | None = None
     done: bool = False
 
     @field_validator("type", mode="before")
@@ -192,7 +192,7 @@ class ActivityIn(Input):
 
     @field_validator("occurred_at")
     @classmethod
-    def _naive(cls, v: Optional[datetime]) -> Optional[datetime]:
+    def _naive(cls, v: datetime | None) -> datetime | None:
         # Times are kept as the local time the user entered.
         return v.replace(tzinfo=None, microsecond=0) if v else v
 
@@ -229,8 +229,8 @@ class Contact(BaseModel):
     email: str
     phone: str
     job_title: str
-    organization_id: Optional[int]
-    organization_name: Optional[str] = None
+    organization_id: int | None
+    organization_name: str | None = None
     status: Status
 
 
@@ -239,8 +239,8 @@ class Deal(BaseModel):
     name: str
     organization_id: int
     organization_name: str
-    contact_id: Optional[int]
-    contact_name: Optional[str] = None
+    contact_id: int | None
+    contact_name: str | None = None
     stage: Stage
     value: int
     probability: int
@@ -252,16 +252,16 @@ class Deal(BaseModel):
 class Activity(BaseModel):
     id: int
     type: AnyActivityType
-    contact_id: Optional[int]
-    contact_name: Optional[str] = None
-    deal_id: Optional[int]
-    deal_name: Optional[str] = None
+    contact_id: int | None
+    contact_name: str | None = None
+    deal_id: int | None
+    deal_name: str | None = None
     description: str
     occurred_at: datetime
-    follow_up_date: Optional[date]
+    follow_up_date: date | None
     done: bool
-    from_stage: Optional[Stage]
-    to_stage: Optional[Stage]
+    from_stage: Stage | None
+    to_stage: Stage | None
 
 
 class OrganizationDetail(Organization):
@@ -270,7 +270,7 @@ class OrganizationDetail(Organization):
 
 
 class ContactDetail(Contact):
-    organization: Optional[Organization]
+    organization: Organization | None
     deals: list[Deal]
     timeline: list[Activity]
 
@@ -305,10 +305,10 @@ class Summary(BaseModel):
 
 
 class Facts(BaseModel):
-    win_rate: Optional[int]
+    win_rate: int | None
     won_12_months: int
     lost_12_months: int
-    change_on_last_month: Optional[int]
+    change_on_last_month: int | None
     last_month_label: str
     late_deals: int
 

@@ -8,10 +8,17 @@ from accountable.services import organizations as svc
 
 
 def test_create_read_update(conn, build):
-    org = build.org(name="Northgate Logistics", website="northgate.example.com", industry="Logistics", notes="Big")
+    org = build.org(
+        name="Northgate Logistics",
+        website="northgate.example.com",
+        industry="Logistics",
+        notes="Big",
+    )
     assert org["name"] == "Northgate Logistics"
     assert org["contact_count"] == 0
-    updated = svc.update_organization(conn, org["id"], OrganizationIn(name="Northgate Ltd", industry="Logistics"))
+    updated = svc.update_organization(
+        conn, org["id"], OrganizationIn(name="Northgate Ltd", industry="Logistics")
+    )
     assert updated["name"] == "Northgate Ltd"
     assert updated["website"] == ""
     assert [o["name"] for o in svc.list_organizations(conn)] == ["Northgate Ltd"]
@@ -70,6 +77,9 @@ def test_delete_impact_and_cascade(conn, build):
     assert _count(conn, db.contacts) == 1
     assert _count(conn, db.deals) == 1
     remaining = conn.execute(select(db.activities.c.contact_id, db.activities.c.deal_id)).all()
-    assert all(r.contact_id in (None, kept_contact["id"]) and r.deal_id in (None, kept_deal["id"]) for r in remaining)
+    assert all(
+        r.contact_id in (None, kept_contact["id"]) and r.deal_id in (None, kept_deal["id"])
+        for r in remaining
+    )
     assert len(remaining) == 2
     del c

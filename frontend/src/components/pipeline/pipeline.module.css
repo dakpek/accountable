@@ -42,7 +42,9 @@
   flex-direction: column;
 }
 .columnOver {
-  box-shadow: 0 0 0 2px var(--sea-pale), var(--shadow-panel);
+  box-shadow:
+    0 0 0 2px var(--sea-pale),
+    var(--shadow-panel);
 }
 .head {
   border-radius: var(--radius-card);
@@ -86,7 +88,9 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: background-color 0.12s, box-shadow 0.12s;
+  transition:
+    background-color 0.12s,
+    box-shadow 0.12s;
 }
 .card:hover {
   background: #eef3f4;
