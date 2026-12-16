@@ -25,6 +25,6 @@ Testing will cover:
 2. Unit tests for the backend, using pytest
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
-The checks use Prettier, ESLint and tsc for the frontend, ruff and ty for the backend, and gitleaks for secrets. gitleaks has to be installed separately, such as with `brew install gitleaks`. The TypeScript 6 at the repo root is only for ESLint, whose TypeScript plugin doesn't support version 7 yet. The frontend is type-checked with its own TypeScript 7.
+The checks use Prettier, ESLint and tsc for the frontend, ruff and ty for the backend, and gitleaks for secrets. gitleaks has to be installed separately, such as with `brew install gitleaks`. lefthook runs the pre-commit hook, and `npm install` sets it up. The TypeScript 6 at the repo root is only for ESLint, whose TypeScript plugin doesn't support version 7 yet. The frontend is type-checked with its own TypeScript 7.
 
 The tests use a database of their own, so running them never changes your data.

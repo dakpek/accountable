@@ -15,6 +15,7 @@ The MVP described in `docs/changes/mvp/plan.md` is built: all ten phases are don
 - Phase 10: Playwright specs `sc1` to `sc7`, which fail on any console error. A clean copy starts with `npm install` and `npm run dev`.
 - Docs reorganized for future changes: `docs/spec.md` describes the whole product as it stands, and each change has its own folder, `docs/changes/<branch name>/`, with its intent and plan. No code changed.
 - `npm run check` and `npm run check:quick`: formatting, lint, complexity, types, secrets and tests with at least 80% unit test coverage, plus `npm run format`. Everything they found is fixed: the long functions are split up, and the frontend's unit tests went from about 35% coverage to over 90%. No behavior changed.
+- Hooks: a lefthook pre-commit hook (format, lint, types, gitleaks), and two Claude Code hooks in `.claude/hooks/` that run `npm run check:quick` at the end of a turn and block edits to `.env`.
 
 ## SC8 walk-through, 15 December 2026
 

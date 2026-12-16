@@ -23,3 +23,8 @@ Run `npm run check` from the root before calling a piece of work finished. It ch
 - `npm test`: only the tests (pytest, Vitest, then Playwright)
 
 To run one suite: `npm run test:api`, `npm run test:web` or `npm run test:e2e`. The tests use their own databases and ports, so `npm run dev` can stay running.
+
+Hooks run some of this for you. Don't skip or work around them:
+
+- Every commit formats the staged files, then runs lint, types and gitleaks (`lefthook.yml`)
+- In Claude Code (`.claude/settings.json`), `npm run check:quick` runs when you finish a turn and sends a failure back to you once, and edits to `.env` are blocked: ask the user to make them

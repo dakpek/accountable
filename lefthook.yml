@@ -1,0 +1,26 @@
+# The tests are left out so that a commit stays quick. Run npm run check for everything.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format:web
+      glob: "frontend/**"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format:api
+      glob: "backend/**.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: lint:web
+            run: npm run check:lint:web
+          - name: lint:api
+            run: npm run check:lint:api
+          - name: types:web
+            run: npm run check:types:web
+          - name: types:api
+            run: npm run check:types:api
+          - name: secrets
+            run: gitleaks git . --pre-commit --staged --no-banner --redact --verbose
