@@ -186,6 +186,8 @@ Badges are a pale tint of the color with a dot in the color itself and text in a
 
 In dark mode the same rules apply the other way round. Badges and highlights such as the late card use a dark tint (the color at 18% over black: Sea Green `#01271D`, Marigold `#2E230C`, Coral `#2C1913`, Cerulean `#031920`, Raspberry `#2B0D14`, Sea Mist `#252727`). Text and thin chart lines use lightened shades that reach 4.5:1 on the page background, on black and on the card surface: Sea Green `#3DE3B6`, Marigold `#FFD27A`, Coral `#FAA58A`, Cerulean `#5CC0E3`, Raspberry `#F57D9A`, and Sea Mist itself for Negotiation and Note. Solid fills keep the brand colors, with Sea Mist for Negotiation.
 
+Faint text (`#8AA3AB`, or `#5D7D87` in dark mode) is only for placeholders and the hint in an empty pipeline column. Those are left out of the 4.5:1 rule in both modes, and dark mode keeps them at least as clear as light mode does.
+
 ### Charts
 
 - In the 12-month chart, won is Sea Green and lost is Raspberry, with the revenue line in dark Sea Green (light Sea Green `#3DE3B6` in dark mode).

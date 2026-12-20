@@ -1,4 +1,5 @@
-import { THEME_KEY, applyTheme, currentTheme, readTheme, saveTheme } from "./theme";
+import { act, renderHook } from "@testing-library/react";
+import { THEME_KEY, applyTheme, currentTheme, saveTheme, useTheme } from "./theme";
 
 afterEach(() => {
   localStorage.clear();
@@ -12,26 +13,6 @@ it("uses the key and values the inline script in index.html reads", () => {
   expect(localStorage.getItem("accountable-theme")).toBe("dark");
   saveTheme("light");
   expect(localStorage.getItem("accountable-theme")).toBe("light");
-});
-
-it("gives light mode when nothing is stored", () => {
-  expect(readTheme()).toBe("light");
-});
-
-it("gives dark mode only when dark is stored", () => {
-  localStorage.setItem(THEME_KEY, "dark");
-  expect(readTheme()).toBe("dark");
-  for (const other of ["light", "Dark", "", "night"]) {
-    localStorage.setItem(THEME_KEY, other);
-    expect(readTheme()).toBe("light");
-  }
-});
-
-it("gives light mode when storage can't be read", () => {
-  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-    throw new Error("blocked");
-  });
-  expect(readTheme()).toBe("light");
 });
 
 it("warns, without throwing, when the choice can't be saved", () => {
@@ -50,4 +31,14 @@ it("sets data-theme on <html> for dark mode and removes it for light", () => {
   applyTheme("light");
   expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
   expect(currentTheme()).toBe("light");
+});
+
+it("keeps useTheme in step with the attribute on <html>", async () => {
+  const { result, unmount } = renderHook(() => useTheme());
+  expect(result.current).toBe("light");
+  await act(async () => applyTheme("dark"));
+  expect(result.current).toBe("dark");
+  await act(async () => applyTheme("light"));
+  expect(result.current).toBe("light");
+  unmount();
 });

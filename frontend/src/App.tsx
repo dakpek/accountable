@@ -13,6 +13,7 @@ import { NotFound } from "./pages/NotFound";
 import { OrganizationPage } from "./pages/OrganizationPage";
 import { Organizations } from "./pages/Organizations";
 import { Pipeline } from "./pages/Pipeline";
+import { useTheme } from "./lib/theme";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -31,6 +32,7 @@ const queryClient = new QueryClient({
 });
 
 export default function App() {
+  const theme = useTheme();
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
@@ -51,6 +53,7 @@ export default function App() {
         </ActionsProvider>
       </BrowserRouter>
       <Toaster
+        theme={theme}
         position="bottom-right"
         toastOptions={{
           style: {

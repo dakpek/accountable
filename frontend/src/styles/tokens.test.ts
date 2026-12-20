@@ -83,6 +83,14 @@ it("keeps text at 4.5:1 on the page, on black and on the raised surface in dark 
   expect(surfaces.map((s) => value(dark, s))).toEqual(["#04232e", "#000000", "#0b2b36"]);
 });
 
+it("keeps faint text in dark mode at least as clear as in light mode (spec, Colors)", () => {
+  const lightRatio = contrast(value(light, "--ink-faint"), value(light, "--panel"));
+  const darkRatios = ["--page", "--panel", "--raised"].map((s) =>
+    contrast(value(dark, "--ink-faint"), value(dark, s)),
+  );
+  expect(Math.min(...darkRatios)).toBeGreaterThanOrEqual(lightRatio);
+});
+
 it("keeps badge text at 4.5:1 on its tint in both modes", () => {
   const pairs = HUES.map((h): [string, string] => [`${h}-ink`, `${h}-pale`]);
   expect(failures(light, pairs)).toEqual([]);

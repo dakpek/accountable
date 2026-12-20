@@ -5,6 +5,8 @@ import { join } from "node:path";
 const SRC = join(import.meta.dirname, "..");
 const sources: Record<string, string> = Object.fromEntries(
   readdirSync(SRC, { recursive: true, encoding: "utf8" })
+    // Forward slashes on every system: readdirSync gives backslashes on Windows.
+    .map((file) => file.replaceAll("\\", "/"))
     .filter((file) => /\.(ts|tsx|css)$/.test(file))
     .filter((file) => !/\.test\.tsx?$/.test(file) && !file.startsWith("test/"))
     .map((file) => [file, readFileSync(join(SRC, file), "utf8")]),
@@ -22,16 +24,27 @@ const COLOR_PATTERNS: [string, RegExp][] = [
 const NAMED_IN_CSS = new RegExp(`:[^;{}]*(?<![\\w-])(${NAMED})(?![\\w-])`, "i");
 const NAMED_IN_TS = new RegExp(`["'\`](${NAMED})["'\`]`, "i");
 
+/** The text without comments, keeping line breaks so line numbers stay right. */
+function withoutComments(text: string): string {
+  return (
+    text
+      .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ""))
+      // A line comment, but not the // in a URL such as http://
+      .replace(/(?<!:)\/\/.*$/gm, "")
+  );
+}
+
 function findColors(file: string, text: string): string[] {
   const found: string[] = [];
-  text.split("\n").forEach((line, i) => {
-    const code = line.replace(/\/\/.*$|\/\*.*?\*\//g, "");
-    const named = file.endsWith(".css") ? NAMED_IN_CSS : NAMED_IN_TS;
-    for (const [, pattern] of [...COLOR_PATTERNS, ["named", named] as const]) {
-      const match = code.match(pattern);
-      if (match) found.push(`${file}:${i + 1}: ${match[0]}`);
-    }
-  });
+  withoutComments(text)
+    .split("\n")
+    .forEach((code, i) => {
+      const named = file.endsWith(".css") ? NAMED_IN_CSS : NAMED_IN_TS;
+      for (const [, pattern] of [...COLOR_PATTERNS, ["named", named] as const]) {
+        const match = code.match(pattern);
+        if (match) found.push(`${file}:${i + 1}: ${match[0]}`);
+      }
+    });
   return found;
 }
 
@@ -52,6 +65,10 @@ it("finds a color written in any form", () => {
   expect(findColors("a.tsx", 'fill="white"')).toHaveLength(1);
   expect(findColors("a.css", "a { white-space: nowrap; color: var(--ink); }")).toEqual([]);
   expect(findColors("a.tsx", "<div id='root' />")).toEqual([]);
+  expect(findColors("a.css", 'a { background: url("http://x"); color: #fff; }')).toHaveLength(1);
+  expect(findColors("a.css", "/* a\n#fff\n*/ a { color: var(--ink); }")).toEqual([]);
+  expect(findColors("a.css", "/*\n*/\na { color: #fff; }")).toEqual(["a.css:3: #fff"]);
+  expect(findColors("a.tsx", 'const c = 1; // "#fff"')).toEqual([]);
 });
 
 it("has no color values outside tokens.css", () => {

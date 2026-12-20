@@ -24,13 +24,14 @@ The MVP described in `docs/changes/mvp/plan.md` is built: all ten phases are don
 Built as in `docs/changes/dark-mode/plan.md`.
 
 - Every color is a token in `frontend/src/styles/tokens.css`: light values on `:root`, dark values under `[data-theme="dark"]`. `colors.test.ts` fails on any color written elsewhere, and `tokens.test.ts` checks the contrast of every text token in both modes and the spec's values.
-- `index.html` loads `tokens.css` with a blocking `<link>`, and a short inline script applies the saved mode (`accountable-theme` in local storage) before the first paint. `src/lib/theme.ts` reads, saves and applies it.
+- `index.html` loads `tokens.css` with a blocking `<link>`, and a short inline script applies the saved mode (`accountable-theme` in local storage) before the first paint, warning in the console if storage can't be read. `tokens.css` paints the page color on `<html>`, so the saved mode is on screen before the app's JavaScript and CSS arrive. Checked with the app's script blocked: the page is `#04232E` in dark mode. Without it, a slow load in dark mode showed the browser's own dark grey first.
+- `src/lib/theme.ts` saves and applies the mode, and `useTheme()` keeps the button and the toasts (sonner's `theme`) in step with it.
 - The "Dark mode" / "Light mode" button sits at the bottom of the sidebar (`ThemeToggle`).
 - Light mode was checked against screenshots taken before the change: no pixel difference after the colors moved into tokens, and after the button arrived only the button differs, apart from 1 to 6 pixels of antialiasing per page, each changed by 4 levels out of 255 or less.
-- `index.html` loads `tokens.css` with a blocking `<link>`, and `tokens.css` paints the page color on `<html>`, so the saved mode is on screen before the app's JavaScript and CSS arrive. Checked with the app's script blocked: the page is `#04232E` in dark mode. Without it, a slow load in dark mode showed the browser's own dark grey first.
 - SC8 walk-through in Chrome in both modes, with the console open: drags to another column and to Lost, the Lost reason dialog, comboboxes, form errors, the date field, marking a follow-up done, the chart tooltip and a refused save. No console errors.
+- `colors.test.ts` normalises paths, so it also runs on Windows, and skips comments without skipping the rest of a line after a URL.
 - The select's chevron is an image, which can't read a `var()`, so each mode has its own `--chevron` token.
-- `e2e/tests/sc9-dark-mode.spec.ts` covers success criterion 9. Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
+- `e2e/tests/sc9-dark-mode.spec.ts` covers success criterion 9, including opening in light mode when storage can't be read. Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
 
 ## SC8 walk-through, 15 December 2026
 

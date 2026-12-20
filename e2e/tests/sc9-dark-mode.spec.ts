@@ -76,6 +76,24 @@ test("SC9: a saved choice applies on load", async ({ page }) => {
   await expectMode(page, "dark");
 });
 
+test("SC9: opens in light mode when the browser can't read storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => {
+      throw new Error("blocked");
+    };
+  });
+  const warnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "warning") warnings.push(message.text());
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("summary-sentence")).toBeVisible();
+  await expectMode(page, "light");
+  expect(warnings.some((w) => w.includes("couldn't read the saved light or dark mode"))).toBe(true);
+  await modeButton(page).click();
+  await expectMode(page, "dark");
+});
+
 test("SC9: charts, dialogs and messages follow the mode", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("accountable-theme", "dark"));
   await page.goto("/");

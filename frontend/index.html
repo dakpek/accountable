@@ -10,8 +10,11 @@
         if (localStorage.getItem("accountable-theme") === "dark") {
           document.documentElement.dataset.theme = "dark";
         }
-      } catch {
-        // Storage can't be read: light mode, as theme.ts does.
+      } catch (error) {
+        console.warn(
+          "Accountable couldn't read the saved light or dark mode, so it opens in light mode.",
+          error,
+        );
       }
     </script>
     <!-- Blocking, so the colors are there on the first paint (R51). -->
