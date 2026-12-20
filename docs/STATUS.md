@@ -33,6 +33,21 @@ Built as in `docs/changes/dark-mode/plan.md`.
 - The select's chevron is an image, which can't read a `var()`, so each mode has its own `--chevron` token.
 - `e2e/tests/sc9-dark-mode.spec.ts` covers success criterion 9, including opening in light mode when storage can't be read. Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
 
+## Harness, 20 December 2026 (after the dark mode review)
+
+Each mistake below happened a second time on the dark mode change, so each now has a rule:
+
+- Logic in two places with only one copy fixed or tested (third review: website links; dark mode: `readTheme()` tested while the inline script did the reading). `docs/REVIEW.md` now asks for every copy to be checked, and for the tests to run the copy the app uses.
+- Failures that say nothing (second review: stuck saves and unchecked deletes; dark mode: silent `catch` blocks). `docs/REVIEW.md` now says nothing fails silently.
+- Docs out of step with the code (second review: `plan.md` on `npm test`; dark mode: a repeated `STATUS.md` point and a `plan.md` naming a removed function). `AGENTS.md` now says to edit these docs in place when a fix changes what they describe.
+
+Seen once so far. If one happens again, give it a rule or a check:
+
+- Code that only works on one system: `colors.test.ts` compared paths with `/`, which fails on Windows. CI runs on Linux only, so adding Windows to CI would catch it.
+- A library left on its own theme: sonner's toasts didn't get the mode.
+- A check in a test that can miss what it looks for: the color scan cut a line at the `//` in a URL.
+- A design exception that wasn't written down: faint text below 4.5:1, now in the spec.
+
 ## SC8 walk-through, 15 December 2026
 
 Every section and action was used in Chrome with the console open: dashboard, pipeline drags (to another column, within a column, to Lost), the tables and record pages, every form and delete dialog, error states, and the app with an empty database. What was found and fixed:
@@ -61,7 +76,7 @@ Important:
 3. The `git push` confirmation rule in `.claude/settings.json` was misspelled (`Bas`), so it never applied. Corrected.
 4. With a relative `ACCOUNTABLE_DB`, `npm run dev` and `npm run seed` used different files. A relative path now starts at the repo root for every command.
 
-Spec conflict: R6 asked for a dark mode toggle, which the intent rules out. R6 now says light mode only.
+Spec conflict: R6 asked for a dark mode toggle, which the intent rules out. R6 then said light mode only. Dark mode has since been added as its own change (19 December 2026).
 
 Nits:
 

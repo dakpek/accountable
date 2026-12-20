@@ -14,12 +14,12 @@ The approach: first move every color into `tokens.css` while light mode stays pi
 | `frontend/src/styles/tokens.css` | The single home of every color. New tokens for the colors now written elsewhere (stage, status and type swatches, chart colors, the sidebar mark, the overlay, hover shades, raised surfaces, text on solid fills). Light values stay exactly as they are. A new `[data-theme="dark"]` block overrides the colors and shadows with the dark values from the spec, and sets `color-scheme` so scrollbars and native date fields follow. The header comment no longer says "light mode only" |
 | `frontend/src/styles/global.css` | Stops importing `tokens.css`, which `index.html` now loads. Otherwise unchanged |
 | `frontend/src/lib/stages.ts` | The swatches point at tokens (`var(--stage-negotiation)` and so on) instead of hex values, so badges, column headers, the funnel, the pipeline bar, timelines and recent activity follow the mode without any changes of their own |
-| `frontend/src/lib/theme.ts` (new) | `readTheme()`, `saveTheme()` and `applyTheme()`. Any value other than `dark`, or storage that can't be read, means light mode. A failed save is caught and reported with `console.warn`; the button still works for the visit (R51) |
+| `frontend/src/lib/theme.ts` (new) | `saveTheme()`, `applyTheme()`, `currentTheme()` and `useTheme()`, which keeps the button and the toasts (sonner's `theme`) in step with the attribute on `<html>`. A failed save is caught and reported with `console.warn`; the button still works for the visit (R51). Reading the saved mode is the inline script's job only, so there's one copy of it |
 | `frontend/src/components/layout/ThemeToggle.tsx` (new) | The sidebar button (R50): a lucide moon and "Dark mode", or a sun and "Light mode", with `aria-pressed` saying whether dark mode is on |
 | `frontend/src/components/layout/Sidebar.tsx` | Renders `ThemeToggle` at the bottom. The mark's tick color comes from a token instead of `#06D6A0` |
 | `frontend/src/components/layout/layout.module.css` | Pins the button to the bottom of the sidebar. Mark colors from tokens. `#fff` replaced with a token |
 | `frontend/src/components/dashboard/RevenueChart.tsx` | The color constants become token references. Gradient stops use `style={{ stopColor }}` so that `var()` works for sure |
-| `frontend/src/App.tsx` | The toaster's colors use tokens (`--ink`, `--raised`) instead of `--midnight`, so toasts follow the mode |
+| `frontend/src/App.tsx` | The toaster's colors use tokens (`--ink`, `--raised`) instead of `--midnight`, and its `theme` comes from `useTheme()`, so toasts follow the mode |
 | `frontend/src/components/ui/ui.module.css` | Its hard-coded colors (`#05c895`, `#fafcfc`, `#b02248`, `#e8eef0`, the overlay, several `#fff`) become tokens |
 | `frontend/src/components/DataTable.module.css`, `Timeline.module.css`, `pipeline/pipeline.module.css`, `dashboard/dashboard.module.css` | Their hard-coded colors become tokens |
 | Any module that uses `var(--midnight)` or `var(--panel)` for the wrong job | Split by meaning: `--ink` for text, `--on-bright` for Midnight text on bright fills, `--panel` and `--raised` for surfaces, `--on-strong` for white text on Cerulean and Raspberry. This is found by an audit in phase 1 |
@@ -90,7 +90,7 @@ Nothing changes in the backend.
 | **`var()` in Recharts' SVG attributes.** Chrome resolves `var()` in presentation attributes such as `fill` and `stroke`, but gradient stops and some Recharts props are less certain | Gradient stops use `style`. The phase 1 pixel diff catches any color that doesn't resolve (it would draw black). If an attribute fails, pass the color through `style` or a CSS module class instead, never through a second copy of the value |
 | **A flash of light mode on load.** In development, Vite injects CSS from JavaScript, after the first paint | `tokens.css` comes from a blocking `<link>` in `index.html`, and the inline script sets `data-theme` before it. Checked by eye with throttling in phase 4, as an automated test can't see the first paint reliably |
 | **The inline script and `theme.ts` drift apart** (key name, values) | Both use `accountable-theme` with `light`/`dark`. `theme.test.ts` asserts the key and values, and the sc9 test sets the stored value directly before load, which proves the inline script reads the same key |
-| **Local storage throws** (blocked storage, private windows) | `theme.ts` catches it, warns and falls back to light. Unit tested |
+| **Local storage throws** (blocked storage, private windows) | The inline script catches a failed read, warns and leaves light mode (end-to-end tested). `theme.ts` catches a failed save and warns (unit tested) |
 | **Portalled content** (Radix dialogs, menus, comboboxes, the dnd-kit drag overlay, sonner toasts) renders outside the app's root | The attribute goes on `<html>`, so portals inherit the tokens. Checked by eye in phase 2 and covered by the dialog step in sc9 |
 | **Panels hardly stand out.** Black panels on `#04232E` are only 1.3:1 apart, with no shadow | This is the brand's choice. Judged by eye in phase 4. If it looks flat, raise it with the user rather than adding outlines (the brand forbids them) |
 | **Negotiation looks neutral** in Sea Mist, the same as body text | Agreed in the intent (decision 13). The Negotiation column header stays a solid block with Midnight text, so the board still reads |
@@ -103,12 +103,10 @@ Nothing changes in the backend.
 
 `frontend/src/lib/theme.test.ts`
 
-- With nothing stored, `readTheme()` gives light.
-- It gives dark when `dark` is stored, and light for any other stored value.
-- It gives light when reading storage throws.
 - `saveTheme()` stores `dark` or `light` under `accountable-theme`.
 - When saving throws, it warns and doesn't throw.
 - `applyTheme()` sets `data-theme="dark"` on `<html>` for dark, and removes it for light.
+- `useTheme()` follows the attribute when it changes.
 
 `frontend/src/components/layout/ThemeToggle.test.tsx`
 
@@ -144,6 +142,7 @@ Nothing changes in the backend.
 
 - **SC9: opens in light mode.** In a fresh browser, `<html>` has no `data-theme`, the page background is `#F0F4F5`, and the button says "Dark mode".
 - **SC9: the button switches every page and is remembered.** Click the button on the dashboard. The page background turns `#04232E` and panels turn black. Then reload, and visit the pipeline, the deals table, a deal page and a missing record: all are still dark, and the button says "Light mode" on each. Switch back and reload: light again.
+- **SC9: opens in light mode when the browser can't read storage**, with a warning in the console, and the button still works.
 - **SC9: a saved choice applies on load.** Set `accountable-theme` to `dark` before the first visit. The page opens dark. This proves the inline script reads the same key as the app.
 - **SC9: charts, dialogs and messages follow the mode.** In dark mode, the chart's grid and axis labels use the dark tokens. A deal form dialog opens on black with Sea Mist text, and a toast after saving uses the dark surface. The Negotiation column header is Sea Mist.
 - **SC9: screenshots.** Saves the dashboard and the pipeline in dark mode to `e2e/screenshots/`.

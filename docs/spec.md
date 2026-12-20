@@ -308,8 +308,8 @@ They work the same on Mac, Linux and Windows.
 ## Testing
 
 - **Backend (pytest):** each endpoint, plus validation; every business rule above, including the delete rules, stage changes and positions; every dashboard figure against hand-built data; the sample data's counts and coverage; the backup and the empty reset.
-- **Frontend (Vitest):** money, date and percentage formatting; late and overdue checks; the pipeline totals and moves; form validation; the table, the deal form, the delete dialogs and the dashboard's summary and follow-ups; the mode button, saving the choice and falling back to light mode when it can't be read.
-- **End to end (Playwright with installed Chrome):** at least one test for each of success criteria 1 to 7 and 9. It starts the app itself, with its own database and ports, so `npm run dev` can stay running. Every test fails on any unexpected browser console error.
+- **Frontend (Vitest):** money, date and percentage formatting; late and overdue checks; the pipeline totals and moves; form validation; the table, the deal form, the delete dialogs and the dashboard's summary and follow-ups; the mode button and saving the choice.
+- **End to end (Playwright with installed Chrome):** at least one test for each of success criteria 1 to 7 and 9, including opening in light mode when the browser can't read the saved mode. It starts the app itself, with its own database and ports, so `npm run dev` can stay running. Every test fails on any unexpected browser console error.
 - Passing tests are necessary but not enough: see success criterion 8.
 
 ## Success criteria
