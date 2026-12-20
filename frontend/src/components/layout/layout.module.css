@@ -23,7 +23,7 @@
   gap: 10px;
   align-items: center;
   padding: 0 10px 26px;
-  color: var(--midnight);
+  color: var(--ink);
 }
 .brand:hover {
   text-decoration: none;
@@ -32,7 +32,7 @@
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: var(--midnight);
+  background: var(--mark);
   display: grid;
   place-items: center;
   flex: none;
@@ -66,7 +66,7 @@
 .navItem:hover {
   text-decoration: none;
   background: var(--page);
-  color: var(--midnight);
+  color: var(--ink);
 }
 .navItem svg {
   width: 18px;
@@ -75,7 +75,7 @@
 }
 .navItem.active {
   background: var(--sea-pale);
-  color: var(--midnight);
+  color: var(--ink);
   font-weight: 600;
 }
 .navItem.active svg {
@@ -92,11 +92,36 @@
   font-family: var(--font-mono);
   font-size: 11px;
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-strong);
   border-radius: 999px;
   padding: 0 7px;
   font-weight: 600;
   line-height: 18px;
+}
+/* Pinned to the bottom of the sidebar, so it's in the same place on every page (R50) */
+.themeToggle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: auto;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 9px 12px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.themeToggle:hover {
+  background: var(--page);
+  color: var(--ink);
+}
+.themeToggle svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.8;
 }
 .main {
   flex: 1;

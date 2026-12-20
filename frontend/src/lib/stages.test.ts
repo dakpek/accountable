@@ -28,14 +28,14 @@ it("uses the default probabilities from R16", () => {
   });
 });
 
-it("uses the stage colors from decision 9", () => {
+it("uses the stage colors from decision 9, as tokens", () => {
   expect(STAGES.map((s) => STAGE_STYLE[s].color)).toEqual([
-    "#118AB2",
-    "#FFC145",
-    "#F78C6B",
-    "#073B4C",
-    "#06D6A0",
-    "#EF476F",
+    "var(--cerulean)",
+    "var(--marigold)",
+    "var(--coral)",
+    "var(--swatch-midnight)",
+    "var(--sea)",
+    "var(--raspberry)",
   ]);
   expect(STAGES.map((s) => STAGE_STYLE[s].label)).toEqual([
     "New",
@@ -47,11 +47,31 @@ it("uses the stage colors from decision 9", () => {
   ]);
 });
 
-it("uses the status and type colors from the spec", () => {
-  expect(STATUS_STYLE.lead.color).toBe("#FFC145");
-  expect(STATUS_STYLE.qualified.color).toBe("#118AB2");
-  expect(STATUS_STYLE.customer.color).toBe("#06D6A0");
-  expect(TYPE_STYLE.note.color).toBe("#073B4C");
-  expect(TYPE_STYLE.call.color).toBe("#F78C6B");
-  expect(TYPE_STYLE.email.color).toBe("#118AB2");
+it("gives each swatch the ink, tint and text color of its own token family", () => {
+  expect(STAGE_STYLE.new).toEqual({
+    label: "New",
+    color: "var(--cerulean)",
+    onColor: "var(--on-strong)",
+    ink: "var(--cerulean-ink)",
+    pale: "var(--cerulean-pale)",
+  });
+  expect(STAGE_STYLE.qualified.onColor).toBe("var(--on-bright)");
+  expect(STAGE_STYLE.negotiation).toEqual({
+    label: "Negotiation",
+    color: "var(--swatch-midnight)",
+    onColor: "var(--on-swatch-midnight)",
+    ink: "var(--swatch-midnight-ink)",
+    pale: "var(--swatch-midnight-pale)",
+  });
+  expect(STAGE_STYLE.lost.onColor).toBe("var(--on-strong)");
+});
+
+it("uses the status and type colors from the spec, as tokens", () => {
+  expect(STATUS_STYLE.lead.color).toBe("var(--marigold)");
+  expect(STATUS_STYLE.qualified.color).toBe("var(--cerulean)");
+  expect(STATUS_STYLE.customer.color).toBe("var(--sea)");
+  expect(TYPE_STYLE.note.color).toBe("var(--swatch-midnight)");
+  expect(TYPE_STYLE.call.color).toBe("var(--coral)");
+  expect(TYPE_STYLE.email.color).toBe("var(--cerulean)");
+  expect(TYPE_STYLE.stage_change.color).toBe("var(--sea)");
 });

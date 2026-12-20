@@ -4,7 +4,7 @@
   align-items: center;
 }
 .chip {
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 12px;
   padding: 8px 14px;
   box-shadow: var(--shadow-panel);
@@ -17,7 +17,7 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 16px;
-  color: var(--midnight);
+  color: var(--ink);
   letter-spacing: -0.02em;
 }
 .scroller {
@@ -43,7 +43,7 @@
 }
 .columnOver {
   box-shadow:
-    0 0 0 2px var(--sea-pale),
+    0 0 0 2px var(--drop-ring),
     var(--shadow-panel);
 }
 .head {
@@ -93,7 +93,7 @@
     box-shadow 0.12s;
 }
 .card:hover {
-  background: #eef3f4;
+  background: var(--card-hover);
 }
 .card:focus-visible {
   box-shadow: var(--focus);
@@ -102,7 +102,7 @@
   background: var(--late-card);
 }
 .cardLate:hover {
-  background: #ffe7ed;
+  background: var(--late-card-hover);
 }
 .cardName {
   font-weight: 600;
@@ -132,7 +132,7 @@
 }
 .prob {
   height: 4px;
-  background: #e3eaec;
+  background: var(--track);
   border-radius: 2px;
   margin: 6px 0 8px;
   overflow: hidden;
@@ -167,7 +167,7 @@
 }
 .dragging,
 .dragging:hover {
-  background: #fff;
+  background: var(--card-dragging);
   box-shadow: var(--shadow-drag);
   transform: rotate(2deg);
   cursor: grabbing;

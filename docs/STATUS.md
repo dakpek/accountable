@@ -19,6 +19,19 @@ The MVP described in `docs/changes/mvp/plan.md` is built: all ten phases are don
 - CI: `.github/workflows/ci.yml` scans for secrets, then runs `npm run check`, on every push to any branch.
 - `docs/IMPROVE.md`: how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
 
+## Dark mode, 19 December 2026
+
+Built as in `docs/changes/dark-mode/plan.md`.
+
+- Every color is a token in `frontend/src/styles/tokens.css`: light values on `:root`, dark values under `[data-theme="dark"]`. `colors.test.ts` fails on any color written elsewhere, and `tokens.test.ts` checks the contrast of every text token in both modes and the spec's values.
+- `index.html` loads `tokens.css` with a blocking `<link>`, and a short inline script applies the saved mode (`accountable-theme` in local storage) before the first paint. `src/lib/theme.ts` reads, saves and applies it.
+- The "Dark mode" / "Light mode" button sits at the bottom of the sidebar (`ThemeToggle`).
+- Light mode was checked against screenshots taken before the change: no pixel difference after the colors moved into tokens, and after the button arrived only the button differs, apart from 1 to 6 pixels of antialiasing per page, each changed by 4 levels out of 255 or less.
+- `index.html` loads `tokens.css` with a blocking `<link>`, and `tokens.css` paints the page color on `<html>`, so the saved mode is on screen before the app's JavaScript and CSS arrive. Checked with the app's script blocked: the page is `#04232E` in dark mode. Without it, a slow load in dark mode showed the browser's own dark grey first.
+- SC8 walk-through in Chrome in both modes, with the console open: drags to another column and to Lost, the Lost reason dialog, comboboxes, form errors, the date field, marking a follow-up done, the chart tooltip and a refused save. No console errors.
+- The select's chevron is an image, which can't read a `var()`, so each mode has its own `--chevron` token.
+- `e2e/tests/sc9-dark-mode.spec.ts` covers success criterion 9. Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`.
+
 ## SC8 walk-through, 15 December 2026
 
 Every section and action was used in Chrome with the console open: dashboard, pipeline drags (to another column, within a column, to Lost), the tables and record pages, every form and delete dialog, error states, and the app with an empty database. What was found and fixed:
@@ -100,7 +113,6 @@ Nits:
 
 ## Notes
 
-- Only light mode is built, with colors kept in tokens so that dark mode can be added later.
 - The sample data has 36 deals, not 30: the plan asks for won and lost deals in each of the last 12 months with more won than lost (25 closed), and the pipeline needs open deals at every stage.
 - Creating a deal writes an "Added at New" entry to its timeline, so every deal has a full stage history for the funnel.
 - The end-to-end tests run their own backend (port 8100) and Vite server (port 5180) on `e2e/.data/e2e.db`, so `npm test` works while `npm run dev` is running. Screenshots of each page are saved to `e2e/screenshots/` for review.

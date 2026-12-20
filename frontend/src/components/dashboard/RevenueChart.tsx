@@ -17,12 +17,16 @@ import s from "./dashboard.module.css";
 
 type Month = Dashboard["months"][number];
 
-const SEA = "#06D6A0";
-const SEA_INK = "#057A5B";
-const RASPBERRY = "#EF476F";
-const SOFT = "#4C727E";
-const GRID = "#EEF2F3";
-const BAND = "#F0F4F5";
+// Tokens from styles/tokens.css, so the chart follows the light or dark mode.
+const SEA = "var(--sea)";
+const SEA_INK = "var(--sea-ink)";
+const RASPBERRY = "var(--raspberry)";
+const SOFT = "var(--ink-soft)";
+const INK = "var(--ink)";
+const GRID = "var(--chart-grid)";
+const BAND = "var(--chart-band)";
+const CURSOR = "var(--chart-cursor)";
+const DOT = "var(--panel)";
 const axisTick = { fontFamily: "JetBrains Mono", fontSize: 11, fill: SOFT };
 const Y_WIDTH = 56;
 // Charts don't animate under automated tests, so screenshots and checks are stable.
@@ -110,8 +114,9 @@ export function RevenueChart({ months }: { months: Month[] }) {
           >
             <defs>
               <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor={SEA} stopOpacity={0.22} />
-                <stop offset="1" stopColor={SEA} stopOpacity={0} />
+                {/* Through style, as var() in a stop-color attribute isn't reliable. */}
+                <stop offset="0" style={{ stopColor: SEA, stopOpacity: 0.22 }} />
+                <stop offset="1" style={{ stopColor: SEA, stopOpacity: 0 }} />
               </linearGradient>
             </defs>
             {current && (
@@ -158,7 +163,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
                     textAnchor="middle"
                     style={{
                       ...axisTick,
-                      fill: isCurrent ? "#073B4C" : SOFT,
+                      fill: isCurrent ? INK : SOFT,
                       fontWeight: isCurrent ? 600 : 400,
                     }}
                   >
@@ -187,7 +192,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
               domain={[0, maxCount * 3.3]}
               allowDecimals={false}
             />
-            <Tooltip content={<Tip />} cursor={{ fill: "rgba(7,59,76,0.03)" }} />
+            <Tooltip content={<Tip />} cursor={{ fill: CURSOR }} />
             <Bar
               yAxisId="deals"
               dataKey="won"
@@ -224,7 +229,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
                     cx={props.cx}
                     cy={props.cy}
                     r={isCurrent ? 5 : 3}
-                    fill={isCurrent ? SEA : "#fff"}
+                    fill={isCurrent ? SEA : DOT}
                     stroke={SEA_INK}
                     strokeWidth={2}
                   />
@@ -247,7 +252,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
                         fontFamily: "JetBrains Mono",
                         fontSize: 12,
                         fontWeight: 600,
-                        fill: "#073B4C",
+                        fill: INK,
                       }}
                     >
                       {moneyShort(m.revenue)}

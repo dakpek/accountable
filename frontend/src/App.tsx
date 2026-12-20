@@ -58,7 +58,8 @@ export default function App() {
             borderRadius: 12,
             border: 0,
             boxShadow: "var(--shadow-raised)",
-            color: "var(--midnight)",
+            color: "var(--ink)",
+            background: "var(--raised)",
           },
         }}
       />

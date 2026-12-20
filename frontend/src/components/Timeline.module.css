@@ -37,7 +37,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #fff;
+  box-shadow: 0 0 0 4px var(--panel);
 }
 .icon svg {
   width: 15px;

@@ -54,3 +54,24 @@ it("has a sidebar with counts that goes to each section", async () => {
     expect(screen.getByRole("heading", { level: 1, name: section })).toBeInTheDocument();
   }
 });
+
+it("has the light and dark mode button in the sidebar on every kind of page (R50)", async () => {
+  serve({
+    "GET /deals": [deal(1, "Data warehouse")],
+    "GET /deals/1": { ...deal(1, "Data warehouse"), timeline: [] },
+  });
+  const pages: [string, () => Promise<unknown>][] = [
+    ["/", () => screen.findByRole("button", { name: /Log activity/ })],
+    ["/deals", () => screen.findByRole("heading", { level: 1, name: "Deals" })],
+    ["/deals/1", () => screen.findByRole("heading", { level: 1, name: /Data warehouse/ })],
+    ["/deals/99", () => screen.findByText(/That deal doesn't exist/)],
+  ];
+  for (const [at, ready] of pages) {
+    window.history.pushState({}, "", at);
+    const page = render(<App />);
+    await ready();
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(within(nav).getByRole("button", { name: "Dark mode" })).toBeInTheDocument();
+    page.unmount();
+  }
+});

@@ -25,21 +25,19 @@
 }
 .primary {
   background: var(--sea);
-  color: var(--midnight);
+  color: var(--on-bright);
 }
 .primary:hover:not(:disabled) {
-  background: #05c895;
+  background: var(--sea-hover);
 }
 .quiet {
   background: var(--panel);
-  color: var(--midnight);
+  color: var(--ink);
   box-shadow: var(--shadow-panel);
 }
 .quiet:hover:not(:disabled) {
-  background: #fafcfc;
-  box-shadow:
-    0 1px 2px rgba(7, 59, 76, 0.08),
-    0 6px 18px rgba(7, 59, 76, 0.09);
+  background: var(--quiet-hover);
+  box-shadow: var(--shadow-hover);
 }
 .plain {
   background: transparent;
@@ -48,14 +46,14 @@
 }
 .plain:hover:not(:disabled) {
   background: var(--page);
-  color: var(--midnight);
+  color: var(--ink);
 }
 .danger {
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-strong);
 }
 .danger:hover:not(:disabled) {
-  background: #b02248;
+  background: var(--raspberry-hover);
 }
 .small {
   padding: 6px 11px;
@@ -76,7 +74,7 @@
 .iconButton:hover,
 .iconButton[data-state="open"] {
   background: var(--page);
-  color: var(--midnight);
+  color: var(--ink);
 }
 .iconButton svg {
   width: 16px;
@@ -101,7 +99,7 @@
 .late {
   display: inline-block;
   background: var(--raspberry);
-  color: #fff;
+  color: var(--on-strong);
   font: 600 11px/1.45 var(--font-sans);
   border-radius: var(--radius-small);
   padding: 1px 6px;
@@ -136,7 +134,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 35, 46, 0.32);
+  background: var(--overlay);
   backdrop-filter: blur(2px);
   z-index: 50;
   animation: fade 0.12s ease-out;
@@ -197,7 +195,7 @@
 /* Menus */
 .menu {
   min-width: 160px;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 12px;
   box-shadow: var(--shadow-raised);
   padding: 6px;
@@ -241,7 +239,7 @@
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  color: var(--midnight);
+  color: var(--ink);
 }
 .required {
   color: var(--raspberry-ink);
@@ -270,7 +268,7 @@
   background: var(--page);
   padding: 9px 12px;
   font: 400 14px/1.4 var(--font-sans);
-  color: var(--midnight);
+  color: var(--ink);
   box-shadow: inset 0 0 0 1px transparent;
   transition:
     box-shadow 0.12s,
@@ -280,12 +278,12 @@
   color: var(--ink-faint);
 }
 .input:hover {
-  background: #e8eef0;
+  background: var(--field-hover);
 }
 .input:focus,
 .input:focus-visible {
   outline: none;
-  background: #fff;
+  background: var(--field-focus);
   box-shadow:
     inset 0 0 0 1.5px var(--sea),
     var(--focus);
@@ -307,7 +305,7 @@ textarea.input {
     background-color 0.12s;
 }
 .affix:focus-within {
-  background: #fff;
+  background: var(--field-focus);
   box-shadow:
     inset 0 0 0 1.5px var(--sea),
     var(--focus);
@@ -368,7 +366,7 @@ textarea.input {
 }
 .comboPopover {
   width: var(--radix-popover-trigger-width);
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 12px;
   box-shadow: var(--shadow-raised);
   padding: 6px;
@@ -432,11 +430,11 @@ textarea.input {
   cursor: pointer;
 }
 .segment:hover {
-  color: var(--midnight);
+  color: var(--ink);
 }
 .segment[data-state="on"] {
   background: var(--sea-pale);
-  color: var(--midnight);
+  color: var(--ink);
 }
 .segmentCount {
   font-family: var(--font-mono);
@@ -480,7 +478,7 @@ textarea.input {
   border: 0;
   padding: 0;
   margin-top: 2px;
-  background: #fff;
+  background: var(--panel);
   box-shadow: inset 0 0 0 1.5px var(--control);
   cursor: pointer;
   color: transparent;
@@ -492,7 +490,7 @@ textarea.input {
 .check[data-state="checked"] {
   background: var(--sea);
   box-shadow: none;
-  color: var(--midnight);
+  color: var(--on-bright);
 }
 .check svg {
   width: 12px;

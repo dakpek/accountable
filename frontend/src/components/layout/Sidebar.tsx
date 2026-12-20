@@ -8,6 +8,7 @@ import { useOrganizations } from "../../api/organizations";
 import { isOverdue, todayIso } from "../../lib/dates";
 import { isOpen } from "../../lib/stages";
 import s from "./layout.module.css";
+import { ThemeToggle } from "./ThemeToggle";
 
 function Item({
   to,
@@ -60,7 +61,7 @@ export function Sidebar() {
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#06D6A0"
+            stroke="var(--mark-tick)"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -112,6 +113,7 @@ export function Sidebar() {
           <Count value={organizations?.length} label={`${organizations?.length} organizations`} />
         }
       />
+      <ThemeToggle />
     </nav>
   );
 }

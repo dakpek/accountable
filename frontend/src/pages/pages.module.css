@@ -120,7 +120,7 @@
 }
 .notes {
   white-space: pre-wrap;
-  color: var(--midnight);
+  color: var(--ink);
   margin-top: 12px;
   max-width: 760px;
 }
@@ -152,11 +152,11 @@
   cursor: pointer;
 }
 .stageOption:hover {
-  color: var(--midnight);
+  color: var(--ink);
   background: var(--page);
 }
 .stageOption[aria-checked="true"] {
-  color: var(--midnight);
+  color: var(--ink);
 }
 .stageDot {
   width: 8px;

@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved mode before anything draws (R51). Same key and values as src/lib/theme.ts.
+      try {
+        if (localStorage.getItem("accountable-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+        }
+      } catch {
+        // Storage can't be read: light mode, as theme.ts does.
+      }
+    </script>
+    <!-- Blocking, so the colors are there on the first paint (R51). -->
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
     <title>Accountable</title>
   </head>
   <body>

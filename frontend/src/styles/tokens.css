@@ -1,6 +1,10 @@
-/* Accountable brand tokens. Light mode only (the intent leaves dark mode out of the MVP). */
+/*
+ * Accountable brand tokens: the only place colors are written.
+ * Light values on :root, dark values under [data-theme="dark"] on <html> (R50 to R52).
+ * index.html loads this file with a blocking <link>, so the colors are there on the first paint.
+ */
 :root {
-  /* Brand colors */
+  /* Brand colors, as solid fills */
   --sea: #06d6a0;
   --marigold: #ffc145;
   --coral: #f78c6b;
@@ -9,32 +13,63 @@
   --midnight: #073b4c;
   --sea-mist: #cdd8db;
 
-  /* Darkened shades for text and thin lines: each reaches 4.5:1 on white */
+  /* Midnight used as a color (Negotiation, Note, the sidebar mark): Sea Mist in dark mode (decision 13) */
+  --swatch-midnight: #073b4c;
+  --swatch-midnight-ink: #073b4c;
+  --swatch-midnight-pale: #dae2e4;
+  --on-swatch-midnight: #ffffff;
+  --mark: #073b4c;
+  --mark-tick: #06d6a0;
+
+  /* Shades for text and thin lines: each reaches 4.5:1 on its surfaces */
   --sea-ink: #057a5b;
   --marigold-ink: #8a5a00;
   --coral-ink: #b4482a;
   --cerulean-ink: #0e7194;
   --raspberry-ink: #c42850;
 
-  /* Pale tints for badges and highlights */
+  /* Tints for badges and highlights */
   --sea-pale: #e0f8f1;
   --marigold-pale: #fff6e3;
   --coral-pale: #feeee9;
   --cerulean-pale: #dbedf3;
   --raspberry-pale: #fde3ea;
-  --midnight-pale: #dae2e4;
   --late-card: #fff1f4;
+  --late-card-hover: #ffe7ed;
 
-  /* Ink and surfaces */
-  --ink: var(--midnight);
+  /* Ink */
+  --ink: #073b4c;
   --ink-soft: #4c727e; /* Midnight at about 72% on white, 5.2:1 */
-  --ink-faint: #8aa3ab;
+  --ink-faint: #8aa3ab; /* placeholders and empty columns only */
+  --on-bright: #073b4c; /* Midnight text on Sea Green, Marigold and Coral fills, in both modes */
+  --on-strong: #ffffff; /* text on Cerulean and Raspberry fills */
+
+  /* Surfaces */
   --page: #f0f4f5;
   --panel: #ffffff;
+  --raised: #ffffff; /* tooltips, menus, chips and toasts (decision 14) */
   --card: #f6f9f9;
+  --card-hover: #eef3f4;
+  --card-dragging: #ffffff;
+  --row-hover: #f8fafb;
+  --field-hover: #e8eef0;
+  --field-focus: #ffffff;
+  --quiet-hover: #fafcfc;
+  --sea-hover: #05c895;
+  --raspberry-hover: #b02248;
+  --track: #e3eaec;
   --line: #eef2f3;
   --line-strong: #dde6e8;
   --control: #a9bcc2;
+  --drop-ring: #e0f8f1; /* around the column a dragged card is over */
+  --overlay: rgba(4, 35, 46, 0.32);
+  /* The select's chevron, in --ink-soft: an image can't read a var(), so each mode has its own */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234c727e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Charts */
+  --chart-grid: #eef2f3;
+  --chart-band: #f0f4f5;
+  --chart-cursor: rgba(7, 59, 76, 0.03);
 
   /* Shape */
   --radius-panel: 18px;
@@ -43,6 +78,7 @@
   --radius-control: 10px;
   --radius-small: 6px;
   --shadow-panel: 0 1px 2px rgba(7, 59, 76, 0.06), 0 4px 16px rgba(7, 59, 76, 0.05);
+  --shadow-hover: 0 1px 2px rgba(7, 59, 76, 0.08), 0 6px 18px rgba(7, 59, 76, 0.09);
   --shadow-raised: 0 4px 12px rgba(7, 59, 76, 0.08), 0 16px 40px rgba(7, 59, 76, 0.14);
   --shadow-drag: 0 14px 34px rgba(7, 59, 76, 0.22);
   --focus: 0 0 0 3px rgba(6, 214, 160, 0.45);
@@ -61,4 +97,73 @@
   --font-sans: "Instrument Sans", system-ui, sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* The page color, painted before the app's own CSS arrives, so the first paint is in the saved mode (R51). */
+html {
+  background: var(--page);
+}
+
+/*
+ * Dark mode: a #04232E page, black panels, Sea Mist ink (spec, Colors).
+ * Only colors and shadows change. Every name here also exists on :root.
+ */
+[data-theme="dark"] {
+  color-scheme: dark; /* native scrollbars, date fields and select lists */
+
+  --swatch-midnight: var(--sea-mist);
+  --swatch-midnight-ink: var(--sea-mist);
+  --swatch-midnight-pale: #252727;
+  --on-swatch-midnight: #073b4c;
+  --mark: var(--sea-mist);
+  --mark-tick: #057a5b; /* Sea Green is too faint on Sea Mist */
+
+  /* Lightened shades: each reaches 4.5:1 on the page, on black and on #0B2B36 */
+  --sea-ink: #3de3b6;
+  --marigold-ink: #ffd27a;
+  --coral-ink: #faa58a;
+  --cerulean-ink: #5cc0e3;
+  --raspberry-ink: #f57d9a;
+
+  /* Dark tints: each color at 18% over black */
+  --sea-pale: #01271d;
+  --marigold-pale: #2e230c;
+  --coral-pale: #2c1913;
+  --cerulean-pale: #031920;
+  --raspberry-pale: #2b0d14;
+  --late-card: #2b0d14;
+  --late-card-hover: #39111b;
+
+  --ink: var(--sea-mist);
+  --ink-soft: #8fa9b1;
+  --ink-faint: #5d7d87;
+
+  --page: #04232e;
+  --panel: #000000;
+  --raised: #0b2b36; /* decision 14 */
+  --card: #0b2b36;
+  --card-hover: #123744;
+  --card-dragging: #252727;
+  --row-hover: #0b2b36;
+  --field-hover: #0b2b36;
+  --field-focus: #000000;
+  --quiet-hover: #0b2b36;
+  --track: #1f4552;
+  --line: #11303a;
+  --line-strong: #1c3c47;
+  --control: #5b7b85;
+  --drop-ring: #057a5b;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238fa9b1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --chart-grid: #11303a;
+  --chart-band: #04232e;
+  --chart-cursor: rgba(205, 216, 219, 0.04);
+
+  /* Black panels stand apart from the page without a shadow. A transparent shadow, not none,
+     so it still works inside a list of shadows. */
+  --shadow-panel: 0 0 0 0 transparent;
+  --shadow-hover: 0 0 0 0 transparent;
+  --shadow-raised: 0 4px 12px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.55);
+  --shadow-drag: 0 14px 34px rgba(0, 0, 0, 0.6);
 }
