@@ -11,6 +11,7 @@ Read `docs/spec.md` first. It describes the whole product as it stands, and it's
 - `docs/STANDARDS.md`: the coding standards. Read it before writing or changing code, and follow it
 - The brand skill (`.claude/skills/brand`): the look, for UI work
 - `docs/STATUS.md`: what's done so far
+- `.claude/agents/`: the `reviewer` subagent (reviews a branch with `docs/REVIEW.md`, read-only) and the `ui-check` subagent (checks the running app in the browser against the brand and the spec)
 
 Update `docs/STATUS.md` when you finish a piece of work. Read the section you're changing first and edit it in place: no point made twice, and nothing the code no longer does. The same goes for `spec.md` and the current `plan.md` when a fix changes what they describe
 
