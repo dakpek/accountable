@@ -21,7 +21,7 @@ At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 Run `npm run check` from the root before calling a piece of work finished. It checks formatting, lint, complexity, types and secrets, then runs every unit and end-to-end test with at least 80% unit test coverage. It carries on if one check fails, and exits with an error if any failed. Fix every failure without weakening a rule: if a rule doesn't suit the project, ask first.
 
-- `npm run check:quick`: the same without the end-to-end tests, for use while working
+- `npm run check:quick`: the same without the end-to-end tests, for use while working. CI runs only this, so run `npm run check` before a merge
 - `npm run format`: fixes the formatting
 - `npm test`: only the tests (pytest, Vitest, then Playwright)
 

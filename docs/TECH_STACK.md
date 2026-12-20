@@ -27,6 +27,6 @@ Testing will cover:
 
 The checks use Prettier, ESLint and tsc for the frontend, ruff and ty for the backend, and gitleaks for secrets. gitleaks has to be installed separately, such as with `brew install gitleaks`. lefthook runs the pre-commit hook, and `npm install` sets it up. The TypeScript 6 at the repo root is only for ESLint, whose TypeScript plugin doesn't support version 7 yet. The frontend is type-checked with its own TypeScript 7.
 
-GitHub Actions scans for secrets and then runs `npm run check` on every push (`.github/workflows/ci.yml`). If it fails, the run has the Playwright report to download.
+GitHub Actions scans for secrets and then runs `npm run check:quick` on every push (`.github/workflows/ci.yml`). It leaves out the end-to-end tests, which run only in `npm run check` on your computer.
 
 The tests use a database of their own, so running them never changes your data.
